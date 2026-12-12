@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EPC Field Ops · GES Saha Takip</title>
+<style>
+:root{
+  --bg:#f1f4f9;--card:#ffffff;--card2:#f7f9fc;--tx:#111827;--mu:#64748b;--bd:#dfe5ef;
+  --ac:#2563eb;--ac2:#e8f0fe;--ok:#16a34a;--ok2:#dcfce7;--bad:#dc2626;--bad2:#fee2e2;
+  --warn:#d97706;--warn2:#fef3c7;--line:#cbd5e1;--glow:rgba(37,99,235,.18);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0f17;--card:#121826;--card2:#0f1420;--tx:#edf2f7;--mu:#94a3b8;--bd:#232c3d;
+    --ac:#60a5fa;--ac2:#172542;--ok:#34d399;--ok2:#0d2b22;--bad:#f87171;--bad2:#331518;
+    --warn:#fbbf24;--warn2:#30230e;--line:#2d3748;--glow:rgba(96,165,250,.22)
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b0f17;--card:#121826;--card2:#0f1420;--tx:#edf2f7;--mu:#94a3b8;--bd:#232c3d;
+  --ac:#60a5fa;--ac2:#172542;--ok:#34d399;--ok2:#0d2b22;--bad:#f87171;--bad2:#331518;
+  --warn:#fbbf24;--warn2:#30230e;--line:#2d3748;--glow:rgba(96,165,250,.22)
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1460px;margin:0 auto;padding:12px 14px}
+h1{font-size:19px;margin:0;letter-spacing:-.2px}h2{font-size:15px;margin:0 0 8px}h3{font-size:13.5px;margin:0}
+.sub,.mu{color:var(--mu);font-size:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px;margin-bottom:12px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+label{font-size:11.5px;color:var(--mu);display:block;margin-bottom:3px}
+input,select,textarea{width:100%;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--glow);border-color:var(--ac)}
+button{padding:6px 10px;border:1px solid var(--bd);background:var(--card2);color:var(--tx);border-radius:8px;cursor:pointer;font:inherit;white-space:nowrap;transition:all .15s}
+button:hover{border-color:var(--ac)}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+button.d{color:var(--bad)}
+button.sm{padding:3px 8px;font-size:12px;border-radius:7px}
+button.xs{padding:2px 6px;font-size:11px;border-radius:6px}
+nav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;margin-bottom:6px;z-index:10;border-bottom:1px solid var(--bd)}
+.tab.on,.pill.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.kpi{border:1px solid var(--bd);border-radius:11px;padding:9px 10px;background:var(--card2)}
+.kpi b{font-size:19px;display:inline-block}
+.im-box{border:1px solid var(--bd);background:var(--card2);border-radius:12px;padding:10px;margin:8px 0 10px}
+.im-add{display:flex;gap:5px;flex-wrap:wrap;align-items:center;padding:7px 8px;border:1px dashed color-mix(in srgb,var(--ac) 55%,var(--bd));background:color-mix(in srgb,var(--ac) 6%,var(--card));border-radius:10px;margin-bottom:8px}
+.im-add input{padding:5px 7px;font-size:12px;background:var(--card)}
+.im-grid{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+.im-card{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:7px 8px;display:flex;flex-direction:column;gap:4px;transition:border-color .15s}
+.im-card:hover{border-color:color-mix(in srgb,var(--ac) 60%,var(--bd))}
+.im-card.done{border-color:color-mix(in srgb,var(--ok) 65%,var(--bd))}
+.im-chd{display:flex;align-items:center;gap:4px}
+.im-name{flex:1;min-width:0;padding:2px 4px;font-size:12px;font-weight:700;border:1px solid transparent;background:transparent;border-radius:5px}
+.im-name:hover,.im-name:focus{border-color:var(--bd);background:var(--bg)}
+.im-nums{display:flex;align-items:center;gap:4px}
+.im-nums input[type="number"]{flex:1;min-width:0;padding:3px 4px;font-size:13px;font-weight:700;text-align:center;background:var(--bg)}
+.im-nums input.done-in{color:var(--ok)}
+.im-nums input.unit-in{width:44px;flex:0 0 44px;padding:3px 3px;font-size:11px;text-align:center;color:var(--mu);background:var(--card2)}
+.im-sub{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--mu)}
+.im-pool{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;padding-top:7px;border-top:1px solid var(--bd);align-items:center}
+.bar{height:6px;background:var(--bd);border-radius:99px;overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .25s}
+.bar.ok i{background:var(--ok)}
+.bar.bad i{background:var(--bad)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{padding:6px 5px;border-bottom:1px solid var(--bd);text-align:center;font-size:12.5px}
+th{color:var(--mu);font-weight:600}td.l,th.l{text-align:left}.nw{white-space:nowrap}
+.mx tbody tr{cursor:pointer}.mx tbody tr:hover td{background:color-mix(in srgb,var(--ac) 8%,transparent)}
+.mx tr.cur td{outline:2px solid var(--ac);outline-offset:-2px}.mx td.hm{font-weight:600}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}
+.alert{padding:8px 11px;border-radius:10px;background:color-mix(in srgb,var(--warn) 14%,transparent);margin-bottom:6px;font-size:13px}
+.alert.err{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--ac2);color:var(--ac);font-size:11.5px;margin:2px;font-weight:600}
+.chip.ok{background:var(--ok2);color:var(--ok)}.chip.bad{background:var(--bad2);color:var(--bad)}.chip.warn{background:var(--warn2);color:var(--warn)}
+td input,td select{min-width:56px}details{margin-top:8px}summary{cursor:pointer;color:var(--ac);font-weight:600;font-size:13px}
+
+/* === 3-PANELLİ TOPOLOJİ STÜDYOSU === */
+.studio{display:grid;grid-template-columns:225px minmax(0,1fr) 305px;gap:12px;align-items:start}
+.studio.nolib{grid-template-columns:225px minmax(0,1fr)}
+.side-tm{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;position:sticky;top:56px;max-height:calc(100vh - 70px);display:flex;flex-direction:column}
+.tm-list{overflow-y:auto;margin-top:8px;display:flex;flex-direction:column;gap:5px;padding-right:2px}
+.tm-item{border:1px solid var(--bd);background:var(--card2);border-radius:10px;padding:8px 9px;cursor:pointer;transition:all .15s;text-align:left}
+.tm-item:hover{border-color:var(--ac);transform:translateX(2px)}
+.tm-item.on{border-color:var(--ac);background:var(--ac2);box-shadow:0 0 0 2px var(--glow)}
+.tm-item .t-hd{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.tm-item .t-name{font-weight:700;font-size:13px}
+.tm-item .t-sub{font-size:11px;color:var(--mu);margin-top:2px;display:flex;justify-content:space-between}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--line)}
+.dot.ok{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.dot.go{background:var(--ac)}
+.dot.bad{background:var(--bad);box-shadow:0 0 6px var(--bad)}
+
+/* === GÖRSEL TOPOLOJİ AKIŞ DİYAGRAMI === */
+.topo-wrap{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 6%,var(--card)),var(--card));border:1px solid var(--bd);border-radius:14px;padding:13px;margin-bottom:12px}
+.topo-flow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:6px 2px 6px}
+.t-node{flex:1 1 0;min-width:92px;border:2px solid var(--bd);border-radius:12px;padding:7px 5px;background:var(--card);cursor:pointer;transition:all .18s;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+.t-node:hover{transform:translateY(-2px);border-color:var(--ac)}
+.t-node.sel{border-color:var(--ac);box-shadow:0 0 0 3px var(--glow);background:color-mix(in srgb,var(--ac) 7%,var(--card))}
+.t-node.st-ok{border-color:var(--ok)}
+.t-node.st-bad{border-color:var(--bad)}
+.t-node.st-go{border-color:var(--warn)}
+.t-ring{position:relative;width:38px;height:38px;margin:1px 0 4px}
+.t-ring svg{width:38px;height:38px;transform:rotate(-90deg)}
+.t-ring .bg{fill:none;stroke:var(--bd);stroke-width:4.5}
+.t-ring .fg{fill:none;stroke:var(--ac);stroke-width:4.5;stroke-linecap:round;transition:stroke-dashoffset .3s}
+.t-node.st-ok .t-ring .fg{stroke:var(--ok)}
+.t-node.st-bad .t-ring .fg{stroke:var(--bad)}
+.t-node.st-go .t-ring .fg{stroke:var(--warn)}
+.t-ring .ico{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px}
+.t-ttl{font-weight:700;font-size:11.5px;line-height:1.2}
+.t-stat{font-size:10.5px;color:var(--mu);margin-top:2px}
+.t-qbadge{font-size:10px;margin-top:4px;padding:1px 5px;border-radius:99px;background:var(--card2);border:1px solid var(--bd);color:var(--tx);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-conn{flex:0 0 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.t-wire{width:18px;height:3.5px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}
+.t-wire.on{background:var(--ok)}
+.t-wire.go{background:var(--ac)}
+.t-wire.on::after,.t-wire.go::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.7) 0 5px,transparent 5px 12px);animation:flow 1.2s linear infinite}
+.t-wlbl{font-size:8.5px;color:var(--mu);margin-top:3px;font-weight:600;white-space:nowrap}
+.t-edit-bar{display:flex;gap:3px;margin-bottom:4px;justify-content:center;width:100%}
+.t-edit-panel{margin-top:8px;padding:9px;border:1px solid var(--ac);border-radius:11px;background:var(--card2)}
+.t-edit-grid{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));margin-top:7px}
+.t-ecard{border:1px solid var(--bd);background:var(--card);border-radius:9px;padding:7px 8px;display:flex;flex-direction:column;gap:5px}
+.t-ecard input{font-size:12px;padding:4px 6px}
+.tl-qadd{display:flex;gap:5px;margin:0 0 8px 10px;padding:6px 8px;border:1px dashed var(--ac);border-radius:9px;background:color-mix(in srgb,var(--ac) 6%,var(--card))}
+.tl-qadd input{font-size:12px;padding:4px 7px;flex:1}
+@keyframes flow{from{transform:translateX(-12px)}to{transform:translateX(0)}}
+
+/* === İMALAT HIZLI ŞERİT === */
+.qty-strip{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--card2);border:1px solid var(--bd);border-radius:10px;margin-top:8px}
+.q-pill{display:flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);font-size:12px}
+.q-pill input{width:56px;padding:2px 5px;font-size:12px}
+
+/* === ZAMAN ÇİZGİSİ (TIMELINE) === */
+.tl-wrap{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px}
+.tl-grp{margin-bottom:14px}
+.tl-grp:last-child{margin-bottom:0}
+.tl-ghd{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:var(--card2);border:1px solid var(--bd);margin-bottom:8px}
+.tl-ghd h3{flex:1;font-size:13px}
+.tl-spine{position:relative;padding-left:28px;margin-left:8px;border-left:2px solid var(--line)}
+.tl-item{position:relative;border:1px solid var(--bd);background:var(--card2);border-radius:11px;padding:8px 10px;margin-bottom:7px;transition:all .15s}
+.tl-item:last-child{margin-bottom:2px}
+.tl-item.is-ok{border-color:color-mix(in srgb,var(--ok) 55%,var(--bd));background:color-mix(in srgb,var(--ok) 7%,var(--card))}
+.tl-item.is-issue{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.tl-dot{position:absolute;left:-37px;top:11px;width:16px;height:16px;border-radius:50%;background:var(--card);border:2.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;cursor:pointer;transition:all .15s}
+.tl-item.is-ok .tl-dot{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 0 8px color-mix(in srgb,var(--ok) 60%,transparent)}
+.tl-item.is-issue .tl-dot{background:var(--bad);border-color:var(--bad);color:#fff;box-shadow:0 0 8px color-mix(in srgb,var(--bad) 60%,transparent)}
+.tl-top{display:flex;align-items:flex-start;gap:8px}
+.tl-txt{flex:1;cursor:pointer;font-size:13px;font-weight:500;line-height:1.35}
+.tl-item.is-ok .tl-txt{color:var(--tx)}
+.tl-acts{display:flex;gap:3px;flex-shrink:0}
+.tl-acts button{padding:2px 6px;font-size:11.5px;border-radius:6px}
+.tl-acts button.on-ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.tl-acts button.on-issue{background:var(--bad);border-color:var(--bad);color:#fff}
+.tl-acts button.on-note{background:var(--ac2);border-color:var(--ac);color:var(--ac)}
+.tl-acts button.on-sync{background:var(--ac);border-color:var(--ac);color:#fff}
+.tl-acts button.sync-btn{margin-right:4px;font-weight:600;color:var(--ac);border-color:color-mix(in srgb,var(--ac) 45%,var(--bd))}
+.tl-acts button.sync-btn.on-sync{color:#fff}
+.tl-acts button.res-btn{margin-right:3px;font-weight:600;color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--bd))}
+.tl-acts button.res-btn.has-res{background:var(--warn2);border-color:var(--warn);color:var(--warn)}
+.tl-acts button.res-btn.on-res{background:var(--warn);border-color:var(--warn);color:#111}
+.tl-res{margin-top:7px;padding:8px 9px;border:1px solid color-mix(in srgb,var(--warn) 60%,var(--bd));border-radius:9px;background:var(--card)}
+.tl-res-grid{display:grid;grid-template-columns:1.2fr 70px 72px 84px 1.1fr 78px;gap:6px;align-items:end;margin-bottom:6px}
+.tl-res-grid input,.tl-res-grid select{font-size:12px;padding:4px 6px}
+.im-norm-box{margin-top:8px;padding:9px 10px;border:1px solid var(--warn);border-radius:10px;background:var(--card)}
+@media (max-width:860px){.tl-res-grid{grid-template-columns:1fr 1fr}}
+.tl-sync{margin-top:7px;padding:8px 9px;border:1px solid color-mix(in srgb,var(--ac) 55%,var(--bd));border-radius:9px;background:var(--card)}
+.tl-sync-hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:11.5px}
+.tl-sync-list{display:flex;flex-wrap:wrap;gap:5px}
+.tm-pill{padding:3px 9px;font-size:11.5px;font-weight:600;border-radius:7px;border:1px solid var(--bd);background:var(--card2);color:var(--tx);cursor:pointer;transition:all .12s}
+.tm-pill:hover{border-color:var(--ac);transform:translateY(-1px)}
+.tm-pill.st-ok{background:var(--ok2);border-color:var(--ok);color:var(--ok)}
+.tm-pill.st-iss{background:var(--bad2);border-color:var(--bad);color:var(--bad)}
+.phase-box{padding:9px 11px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--bd));border-radius:11px;background:var(--card2);margin-bottom:10px}
+.phase-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.tm-pick{padding:3px 9px;font-size:11.5px;font-weight:600;border-radius:7px;border:1px solid var(--bd);background:var(--card);color:var(--mu);cursor:pointer;transition:all .12s}
+.tm-pick:hover{border-color:var(--ac);color:var(--tx)}
+.tm-pick.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.tm-pick.all-on{background:color-mix(in srgb,var(--ac) 12%,var(--card));border-color:color-mix(in srgb,var(--ac) 40%,var(--bd));color:var(--tx)}
+.ph-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:7px;border:1px solid var(--bd);background:var(--card);font-size:11.5px;font-weight:600;cursor:pointer}
+.ph-chip:hover{border-color:var(--ac)}
+.ph-chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.ph-chip .ph-x{border:0;background:transparent;color:inherit;opacity:.7;padding:0 2px;font-size:11px;cursor:pointer}
+.ph-chip .ph-x:hover{opacity:1;color:var(--bad)}
+.off-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid color-mix(in srgb,var(--warn) 55%,var(--bd));background:var(--warn2);color:var(--warn);cursor:pointer;transition:all .15s}
+.off-pill:hover{border-color:var(--warn);transform:translateY(-1px)}
+.off-pill.idle{border-color:color-mix(in srgb,var(--ac) 45%,var(--bd));background:var(--ac2);color:var(--ac)}
+.w-summary{padding:11px 13px;border-radius:11px;border:1px solid color-mix(in srgb,var(--warn) 50%,var(--bd));background:color-mix(in srgb,var(--warn) 8%,var(--card));font-size:13px;line-height:1.5;margin-bottom:10px}
+.w-fgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.w-off-row{background:color-mix(in srgb,var(--bad) 7%,transparent)}
+.w-sun-row{background:color-mix(in srgb,var(--ac) 6%,transparent)}
+.tl-meta{font-size:11px;color:var(--mu);margin-top:3px;display:flex;gap:10px;align-items:center}
+.tl-note{margin-top:6px}
+.tl-note input{font-size:12px;padding:4px 8px;background:var(--card)}
+
+/* === SAĞ PANEL: KONTROL HAVUZU (SEÇ & EKLE) === */
+.side-lib{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:11px;position:sticky;top:56px;max-height:calc(100vh - 70px);display:flex;flex-direction:column}
+.lib-scroll{overflow-y:auto;margin-top:8px;padding-right:2px;flex:1}
+.lib-grp{margin-bottom:10px}
+.lib-ghd{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11.5px;font-weight:700;color:var(--mu);padding:4px 2px;border-bottom:1px solid var(--bd);margin-bottom:5px}
+.lib-row{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:8px;border:1px solid var(--bd);background:var(--card2);margin-bottom:4px;font-size:12px;transition:all .15s}
+.lib-row.added{opacity:.65;border-style:dashed}
+.lib-row:not(.added):hover{border-color:var(--ac);background:var(--ac2)}
+.lib-row .lt{flex:1;line-height:1.3}
+.lib-addbox{border:1px solid var(--bd);background:var(--card2);border-radius:10px;padding:8px;margin-top:6px}
+.lib-addbox input,.lib-addbox select{font-size:12px;padding:5px 7px;margin-bottom:5px}
+
+/* === RESPONSIVE === */
+@media (max-width:1120px){
+  .studio,.studio.nolib{grid-template-columns:205px minmax(0,1fr)}
+  .side-lib{grid-column:1 / -1;position:static;max-height:none}
+}
+@media (max-width:760px){
+  .studio,.studio.nolib{grid-template-columns:1fr}
+  .side-tm{position:static;max-height:none}
+  .tm-list{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  .tm-item{min-width:138px;flex-shrink:0}
+}
+
+/* === YAZDIRMA / PDF ÇIKTISI (TOPOLOJİ + ZAMAN ÇİZGİSİ) === */
+#print-area{display:none}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#fff;color:#111;font-size:11px;margin:0}
+  main{display:none!important}
+  #print-area{display:block!important;padding:4px}
+  .p-hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1e3a8a;padding-bottom:7px;margin-bottom:9px}
+  .p-brand{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .p-logo{display:inline-flex;align-items:center;gap:5px;background:#1c2536;color:#f59e0b;padding:3.5px 9px;border-radius:5px;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;line-height:1}
+  .p-logo b{color:#ffffff;font-weight:800}
+  .p-bsub{font-size:8.5px;font-weight:700;color:#64748b;letter-spacing:1.2px;text-transform:uppercase}
+  .p-hd h1{font-size:15.5px;color:#0f172a;margin:0}
+  .p-foot{margin-top:12px;padding-top:6px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;font-size:8.5px;color:#64748b;letter-spacing:.6px}
+  .p-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+  .p-kpi{border:1px solid #cbd5e1;border-radius:6px;padding:5px 7px;background:#f8fafc}
+  .p-kpi small{display:block;color:#475569;font-size:9.5px}
+  .p-kpi b{font-size:13px;color:#0f172a}
+  .p-topo{display:flex;align-items:center;gap:0;margin:8px 0 12px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;page-break-inside:avoid}
+  .p-node{flex:1;border:1.5px solid #94a3b8;border-radius:7px;padding:6px 4px;text-align:center;background:#fff}
+  .p-node.ok{border-color:#16a34a;background:#f0fdf4}
+  .p-node.bad{border-color:#dc2626;background:#fef2f2}
+  .p-node.go{border-color:#d97706;background:#fffbeb}
+  .p-node b{display:block;font-size:10px;margin-bottom:2px}
+  .p-node span{font-size:9.5px;color:#334155}
+  .p-arr{padding:0 3px;font-weight:700;color:#64748b;font-size:12px}
+  .p-sec{margin-bottom:9px;page-break-inside:avoid}
+  .p-sec h2{font-size:11.5px;background:#e2e8f0;color:#0f172a;padding:4px 7px;border-radius:4px;margin:0 0 4px}
+  #print-area table{width:100%;border-collapse:collapse}
+  #print-area th,#print-area td{border:1px solid #cbd5e1;padding:3.5px 6px;text-align:left;font-size:10.5px}
+  #print-area th{background:#f1f5f9;color:#334155}
+  .p-ok{color:#15803d;font-weight:700}.p-bad{color:#b91c1c;font-weight:700}.p-wait{color:#64748b}
+}
+
+/* === ÜST DOSYA & PROJE ÇUBUĞU, MODAL & TOAST === */
+.topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 11px;margin-bottom:6px}
+.brand{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+.brand-tag{display:inline-flex;align-items:center;gap:5px;background:#1c2536;color:#f59e0b;padding:5px 11px;border-radius:8px;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;line-height:1;white-space:nowrap}
+.brand-tag b{color:#ffffff;font-weight:800}
+.brand h1{font-size:15px;white-space:nowrap}
+.proj-in{width:210px;max-width:46vw;padding:4px 8px;font-size:13px;font-weight:700;background:var(--card2);border:1px solid var(--bd);border-radius:7px}
+.fstat{font-size:11px;padding:2px 7px;border-radius:99px;background:var(--ok2);color:var(--ok);font-weight:600;white-space:nowrap}
+.fstat.dirty{background:var(--warn2);color:var(--warn)}
+.filebar{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.58);backdrop-filter:blur(3px);z-index:100;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;width:100%;max-width:520px;max-height:86vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.modal h2{margin:0 0 10px;font-size:16px}
+.modal .f{margin-bottom:10px}
+.proj-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--bd);background:var(--card2);border-radius:10px;margin-bottom:6px}
+.proj-row.cur{border-color:var(--ac);background:var(--ac2)}
+.toast{position:fixed;right:16px;bottom:16px;z-index:120;background:var(--card);border:1px solid var(--ac);color:var(--tx);padding:9px 14px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13px;font-weight:600;opacity:0;transform:translateY(10px);pointer-events:none;transition:all .2s}
+.toast.show{opacity:1;transform:translateY(0)}
+.drop-ov{position:fixed;inset:0;z-index:110;background:rgba(37,99,235,.18);backdrop-filter:blur(2px);border:3px dashed var(--ac);display:none;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--tx)}
+.drop-ov.on{display:flex}
+
+/* === YÖNETİCİ ÖZETİ (DASHBOARD) === */
+.exec-two{display:grid;grid-template-columns:1.05fr 1fr;gap:12px;align-items:start}
+.sbar{height:10px;background:var(--bd);border-radius:99px;overflow:hidden;display:flex;margin:5px 0}
+.sbar .s-ok{background:var(--ok);height:100%}
+.sbar .s-bad{background:var(--bad);height:100%}
+.st-row{padding:8px 9px;border:1px solid var(--bd);border-radius:10px;background:var(--card2);margin-bottom:7px}
+.st-row:last-child{margin-bottom:0}
+.tm-rank{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.tm-rcard{border:1px solid var(--bd);border-radius:10px;padding:9px 10px;background:var(--card2);cursor:pointer;transition:all .15s}
+.tm-rcard:hover{border-color:var(--ac);transform:translateY(-1px)}
+.tm-rcard.rdy{border-color:color-mix(in srgb,var(--ok) 65%,var(--bd))}
+.chr-row{padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card2);margin-bottom:6px}
+@media (max-width:960px){.exec-two{grid-template-columns:1fr}}
+@keyframes epcspin{to{transform:rotate(360deg)}}
+@media print{#loader{display:none!important}}
+</style></head>
+<body>
+<!-- SaaS GÜVENLİK KÖRÜĞÜ VE YÜKLEYİCİ -->
+<div id="loader" style="position:fixed;inset:0;background:#0f172a;z-index:10000;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-family:'Segoe UI',system-ui,sans-serif">
+  <div style="width:45px;height:45px;border:4px solid rgba(255,255,255,0.12);border-top-color:#f59e0b;border-radius:50%;animation:epcspin 1s linear infinite"></div>
+  <p style="margin-top:18px;font-weight:700;letter-spacing:1px;font-size:13px">GÜVENLİ BAĞLANTI KURULUYOR...</p>
+</div>
+<script type="module">
+  import { protectPage } from './auth-guard-central.js';
+  protectPage().then(({ authorized }) => {
+    if (authorized) {
+      const l = document.getElementById('loader');
+      if (l) l.style.display = 'none';
+    }
+  });
+</script>
+<main>
+  <header id="topbar" class="topbar"></header>
+  <nav id="tabs"></nav>
+  <div id="v"></div>
+</main>
+<div id="modal-root"></div>
+<div id="toast" class="toast"></div>
+<div id="drop-ov" class="drop-ov">📂 GES Proje Dosyasını (.ges.json) Açmak İçin Buraya Bırak</div>
+<input type="file" id="file_in" accept=".json,.ges,application/json" style="display:none">
+<datalist id="mach-list">
+  <option value="Çakım Makinesi (Piling)"></option>
+  <option value="Delgi / Karot Makinesi"></option>
+  <option value="Telehandler / Manitu"></option>
+  <option value="Vinç / Hi-Up"></option>
+  <option value="Beko Loder / Kepçe"></option>
+  <option value="Ekskavatör"></option>
+  <option value="Forklift"></option>
+  <option value="Manlift / Platform"></option>
+  <option value="Kablo Çekme Makinesi"></option>
+  <option value="Test Cihazı / Megger"></option>
+  <option value="Jeneratör"></option>
+  <option value="Kamyon / Traktör"></option>
+</datalist>
+<div id="print-area"></div>
+
+<script>
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,8),F=(a,id)=>a.find(x=>x.id===id);
+const E=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const N=n=>(Math.round(n*10)/10).toLocaleString('tr-TR');
+const K='ges-takip-v1',KP='ges-projects-v2',L={ok:'Tamam',go:'Devam',rdy:'Hazır',wait:'Bekliyor'};
+const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+
+/* Ana imalat aşamaları */
+const SD=[
+  ['Masa (konstrüksiyon) montajı','adet',46],
+  ['Panel montajı','adet',1200],
+  ['İnverter montajı','adet',12],
+  ['DC kablo çekimi','m',6000],
+  ['AC / AG kablo çekimi','m',600],
+  ['AG pano montajı','adet',1],
+  ['Trafo montajı','adet',1],
+  ['OG hücre montajı','adet',3],
+  ['OG kablo çekimi (DM\'ye)','m',800],
+  ['DM bağlantısı','adet',1],
+  ['Elektrik panosu → şalt bağlantısı','adet',1]
+];
+
+/* Varsayılan 6 Topoloji İstasyonu (Her projede özelleştirilebilir, isim/sıra değiştirilebilir, yeni eklenebilir) */
+const DEFAULT_GROUPS=[
+  {id:'g1',ico:'☀️',short:'Saha & Panel',wire:'DC Hat',t:'1. Saha: Masa, Panel & DC Topraklama',kw:['masa','panel']},
+  {id:'g2',ico:'⚡',short:'İnverter & DC',wire:'AG Hat',t:'2. İnverter & DC Kablo / Test',kw:['nverter','dc kablo']},
+  {id:'g3',ico:'🔌',short:'AG Kablo & Pano',wire:'Köşk',t:'3. AG (AC) Kablo & AG Pano',kw:['ac','ag pano']},
+  {id:'g4',ico:'🏠',short:'AG Köşk İçi',wire:'AG→TR',t:'4. AG Köşk İçi, İç İhtiyaç & Data Logger',kw:[]},
+  {id:'g5',ico:'🛡️',short:'Trafo & Çit',wire:'TR→OG',t:'5. Trafo, Testler, Çit & Eş Potansiyel',kw:['trafo']},
+  {id:'g6',ico:'📡',short:'OG & SCADA',wire:'',t:'6. OG Hücre, Yangın Algılama & SCADA',kw:['og','dm','şalt']}
+];
+const ICONS=['☀️','⚡','🔌','🏠','🛡️','📡','🏗️','🔋','🏭','🔧','📋','✅','💧','🔥','🛰️','🧭','📐','🚧'];
+
+/* Kontrol Havuzu (Kütüphane) — temel maddeler varsayılan açık, 'extra' olanlar sağ panelden tek tıkla eklenir */
+const DEFAULT_CHECKS=[
+  // 1. Saha: Masa, Panel & DC Topraklama
+  {id:'k_masa',g:'g1',t:'Masa (konstrüksiyon) mekanik montajı tamamlandı'},
+  {id:'k_panel',g:'g1',t:'Panel montajı tamamlandı (tüm masalar eksiksiz)'},
+  {id:'k_seri',g:'g1',t:'Panel serileme (string / MC4 bağlantıları) yapıldı'},
+  {id:'k_mtop',g:'g1',t:'Masa–masa arası topraklama bağlantıları yapıldı'},
+  {id:'k_etk',g:'g1',t:'String etiketleme, DC kablo bağı ve UV koruma kontrolü',extra:1},
+
+  // 2. İnverter & DC Kablo / Test
+  {id:'k_inv',g:'g2',t:'İnverter montajı (asılması ve sabitlenmesi) yapıldı'},
+  {id:'k_itop',g:'g2',t:'İnverter gövde topraklaması yapıldı'},
+  {id:'k_itava',g:'g2',t:'İnverter altı kablo tavası montajı yapıldı'},
+  {id:'k_dccek',g:'g2',t:'Panel – İnverter arası DC kablolar çekildi'},
+  {id:'k_dctest',g:'g2',t:'Panel – İnverter arası DC kablo testleri (Voc, polarite, izolasyon) yapıldı'},
+
+  // 3. AG (AC) Kablo & AG Pano
+  {id:'k_agcek',g:'g3',t:'İnverter – AG pano arası AG kablolar çekildi'},
+  {id:'k_agtest',g:'g3',t:'AG kablo izolasyon / megger testleri yapıldı'},
+  {id:'k_agbas',g:'g3',t:'AG kablo başlık / pabuç sıkılması ve tork kontrolü yapıldı'},
+  {id:'k_agpano',g:'g3',t:'AG pano montajı tamamlandı'},
+  {id:'k_agmont',g:'g3',t:'AG panoda AG kabloların montajı ve sonlandırması yapıldı'},
+
+  // 4. AG Köşk İçi, İç İhtiyaç & Data Logger
+  {id:'k_icmek',g:'g4',t:'Köşk içi iç ihtiyaç panosu mekanik montajı yapıldı'},
+  {id:'k_ickab',g:'g4',t:'İç ihtiyaç kablo çekimi ve bağlantıları tamamlandı'},
+  {id:'k_upsmek',g:'g4',t:'UPS mekanik montajı yapıldı'},
+  {id:'k_upskab',g:'g4',t:'UPS kablo çekimi ve besleme testi tamamlandı'},
+  {id:'k_dlmek',g:'g4',t:'Data Logger montajı yapıldı'},
+  {id:'k_dlkab',g:'g4',t:'Data Logger haberleşme kablosu (RS485 / Ethernet) çekildi ve bağlandı'},
+  {id:'k_kayd',g:'g4',t:'Köşk içi aydınlatma, acil çıkış armatürü ve havalandırma fanı çalışıyor',extra:1},
+  {id:'k_isg',g:'g4',t:'Köşk İSG ekipmanları (izole halı, ıstaka, eldiven, tek hat şeması, uyarı levhaları)',extra:1},
+
+  // 5. Trafo, Testler, Çit & Eş Potansiyel
+  {id:'k_agtr',g:'g5',t:'AG Pano – Trafo arası kablolar çekildi, test edildi ve montajlandı'},
+  {id:'k_trmont',g:'g5',t:'Trafo mekanik montajı ve yerleşimi tamamlandı'},
+  {id:'k_trtest',g:'g5',t:'Trafo testleri (çevirme oranı TTR, sargı direnci, izolasyon/megger) yapıldı'},
+  {id:'k_trzati',g:'g5',t:'Trafo zati korumaları (Buchholz, sıcaklık, basınç/seviye) bağlandı ve test edildi'},
+  {id:'k_trcit',g:'g5',t:'Trafo etrafı panel çit / güvenlik kafesi yapıldı'},
+  {id:'k_espot',g:'g5',t:'Eş potansiyel topraklama barası, bağlantılar ve topraklama ölçüm raporu tamam'},
+  {id:'k_yag',g:'g5',t:'Trafo yağ toplama çukuru / ızgara ve kilit mekanizması kontrolü',extra:1},
+
+  // 6. OG Hücre, Yangın Algılama & SCADA
+  {id:'k_trog',g:'g6',t:'Trafo – OG hücre arası kablo çekimi, başlık ve testleri tamamlandı'},
+  {id:'k_oghuc',g:'g6',t:'OG hücre montajı ve DM hattı kablo / başlık testleri tamamlandı'},
+  {id:'k_role',g:'g6',t:'Röle besleme kablosu çekildi, röle ayar ve testleri yapıldı'},
+  {id:'k_yangin',g:'g6',t:'Köşk yangın algılama sistemi (dedektör, panel, siren) kuruldu ve test edildi'},
+  {id:'k_scada',g:'g6',t:'SCADA panosu asıldı ve enerjilendirildi'},
+  {id:'k_scrole',g:'g6',t:'SCADA\'ya röleden bilgi/sinyal kablosu çekildi ve bağlandı'},
+  {id:'k_scanal',g:'g6',t:'SCADA\'ya enerji analizöründen bilgi kablosu çekildi ve bağlandı'},
+  {id:'k_scyang',g:'g6',t:'SCADA\'ya yangın algılamadan alarm kablosu çekildi ve bağlandı'},
+  {id:'k_sctest',g:'g6',t:'SCADA uçtan uca nokta/sinyal testi (kapı, röle, analizör, yangın, trafo zati)',extra:1}
+];
+
+function defaultItemIds(defs){return defs.filter(x=>!x.extra).map(x=>x.id)}
+
+function seed(opts={}){
+  const cnt=Math.max(1,Math.min(50,+opts.count||20));
+  const emptyIm=!!opts.emptyIm;
+  const st=SD.map(([n,u,q],i)=>({id:'s'+(i+1),n,u,q})),ce=[],tmItems={};
+  const defs=DEFAULT_CHECKS.map(x=>({...x}));
+  const baseIds=defaultItemIds(defs);
+  for(let i=1;i<=cnt;i++){
+    const q={};st.forEach(s=>q[s.id]=emptyIm?0:s.q);
+    const id='c'+i;
+    ce.push({id,n:'TM-'+String(i).padStart(2,'0'),q});
+    tmItems[id]=[...baseIds];
+  }
+  return{
+    projName:opts.name||'Yeni GES Projesi',projLoc:opts.loc||'',
+    gate:50,stages:st,centers:ce,teams:[],log:[],present:{},
+    groups:DEFAULT_GROUPS.map(g=>({...g,kw:[...(g.kw||[])]})),
+    checkDefs:defs,checks:{},tmItems,meta:{},
+    date:today(),sel:'c1',tab:'m',cfilter:'all',mview:'topo',selGrp:null,libOpen:true
+  };
+}
+
+function migrate(d){
+  if(!d||!d.stages)return seed({name:'Mevcut GES Projesi'});
+  if(!d.projName)d.projName='Mevcut GES Projesi';
+  if(d.projLoc===undefined)d.projLoc='';
+  if(!Array.isArray(d.groups)||!d.groups.length)d.groups=DEFAULT_GROUPS.map(g=>({...g,kw:[...(g.kw||[])]}));
+  if(!d.checkDefs||!d.checkDefs.length)d.checkDefs=DEFAULT_CHECKS.map(x=>({...x}));
+  if(!d.checks)d.checks={};
+  if(!d.meta)d.meta={};
+  if(!d.tmItems)d.tmItems={};
+  if(!d.cfilter)d.cfilter='all';
+  if(!d.mview)d.mview='topo';
+  if(d.libOpen===undefined)d.libOpen=true;
+  if(!d.shiftHours)d.shiftHours=8;
+  if(!d.targetDays)d.targetDays=10;
+  if(!Array.isArray(d.phases))d.phases=[];
+  if(!d.weather||typeof d.weather!=='object')d.weather={};
+  const dw=d.weather;
+  if(dw.il===undefined){
+    const lp=String(d.projLoc||'').split(/[/,-]/).map(s=>s.trim()).filter(Boolean);
+    dw.il=lp[0]||'';dw.ilce=lp[1]||'';
+  }
+  if(dw.ilce===undefined)dw.ilce='';
+  if(dw.resolvedName===undefined)dw.resolvedName='';
+  if(!dw.sundayRule)dw.sundayRule='all';
+  if(dw.extraOff===undefined)dw.extraOff=0;
+  if(dw.snowThr===undefined)dw.snowThr=1;
+  if(dw.rainThr===undefined)dw.rainThr=10;
+  if(dw.windThr===undefined)dw.windThr=45;
+  if(dw.coldThr===undefined)dw.coldThr=-5;
+  if(dw.manualWeatherOff===undefined)dw.manualWeatherOff=0;
+  if(!Array.isArray(dw.daily))dw.daily=[];
+  if(d.log.length===0&&d.stages.length===10&&d.stages[0].n==='Panel montajı'){
+    const ms={id:'s0',n:'Masa (konstrüksiyon) montajı',u:'adet',q:46};
+    d.stages.unshift(ms);
+    d.centers.forEach(c=>{c.q.s0=46});
+  }
+  d.centers.forEach(c=>{
+    if(!Array.isArray(d.tmItems[c.id])){
+      const base=defaultItemIds(d.checkDefs);
+      const extras=d.checkDefs.filter(x=>x.extra&&d.checks[c.id]&&d.checks[c.id][x.id]&&(d.checks[c.id][x.id].s||d.checks[c.id][x.id].n)).map(x=>x.id);
+      d.tmItems[c.id]=[...base,...extras];
+    }
+  });
+  return d;
+}
+
+/* === ÇOKLU PROJE & DOSYA YÖNETİCİSİ === */
+let STORE=null,D=null,BK='',MSG='',armed=null,DN={},CH={},openNotes={},openCheckCfg=false,imOpen=true,poolOpen=false,tmSearch='',libSearch='';
+let activeModal=null,fileHandle=null,fileName='',isDirty=false,toastTimer=null,openSyncKey='',openResKey='',openImNorm='',topoEdit=false,quickAddGrp='',execSort='kabul',resScope='issue',resTms=[],activePhaseId='',openPhaseSave=false,wLoading=false,wErr='',wFilter='all';
+
+function loadStore(){
+  try{STORE=JSON.parse(localStorage.getItem(KP))}catch(e){}
+  if(!STORE||!Array.isArray(STORE.list)||!STORE.list.length){
+    let old=null;
+    try{old=JSON.parse(localStorage.getItem(K))}catch(e){}
+    const d0=migrate(old);
+    const pid='p_'+uid();
+    STORE={activeId:pid,list:[{id:pid,name:d0.projName,loc:d0.projLoc||'',updatedAt:new Date().toISOString(),data:d0}]};
+    try{localStorage.setItem(KP,JSON.stringify(STORE))}catch(e){}
+  }
+  const cur=STORE.list.find(p=>p.id===STORE.activeId)||STORE.list[0];
+  STORE.activeId=cur.id;
+  D=migrate(cur.data);
+  D.projName=D.projName||cur.name||'Mevcut GES Projesi';
+  D.date=today();
+}
+loadStore();
+
+function persistStore(markDirty=true){
+  if(markDirty)isDirty=true;
+  const cur=STORE.list.find(p=>p.id===STORE.activeId);
+  if(cur){
+    cur.name=D.projName||'Adsız Proje';
+    cur.loc=D.projLoc||'';
+    cur.updatedAt=new Date().toISOString();
+    cur.data=D;
+  }
+  try{
+    localStorage.setItem(KP,JSON.stringify(STORE));
+    localStorage.setItem(K,JSON.stringify(D));
+  }catch(e){}
+}
+const save=()=>persistStore(true);
+
+function safeName(s){return String(s||'GES_Proje').trim().replace(/[\\/:*?"<>|]+/g,'_').replace(/\s+/g,'_')||'GES_Proje'}
+function toast(msg){
+  const el=$('#toast');if(!el)return;
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800);
+}
+function projectPayload(){
+  return JSON.stringify({app:'GES-Saha-Takip',version:2,savedAt:new Date().toISOString(),data:D},null,2);
+}
+function triggerDownload(name,content,mime='application/json;charset=utf-8'){
+  const blob=new Blob([content],{type:mime});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+
+async function fileSave(forceSaveAs=false,customName=''){
+  if(customName)D.projName=customName;
+  const sug=safeName(D.projName)+'.ges.json';
+  const payload=projectPayload();
+  // Destekleyen tarayıcılarda (Chrome/Edge) gerçek disk dosyasına yaz
+  if(window.showSaveFilePicker){
+    try{
+      if(!fileHandle||forceSaveAs){
+        fileHandle=await window.showSaveFilePicker({
+          suggestedName:sug,
+          types:[{description:'GES Proje Dosyası (.ges.json)',accept:{'application/json':['.json','.ges']}}]
+        });
+      }
+      const w=await fileHandle.createWritable();
+      await w.write(payload);
+      await w.close();
+      fileName=fileHandle.name;
+      isDirty=false;persistStore(false);render();
+      toast('💾 Kaydedildi: '+fileName);
+      return;
+    }catch(err){
+      if(err&&err.name==='AbortError')return;
+      // file:// kısıtı varsa klasik dosya indirmeye sorunsuz düş
+      fileHandle=null;
+    }
+  }
+  triggerDownload(sug,payload);
+  fileName=sug;isDirty=false;persistStore(false);render();
+  toast('💾 Dosya indirildi: '+sug);
+}
+
+function loadProjectFromText(raw,fname=''){
+  try{
+    const parsed=JSON.parse(raw);
+    const dataObj=(parsed&&parsed.data&&parsed.data.stages)?parsed.data:parsed;
+    if(!dataObj||!dataObj.stages||!dataObj.centers)throw new Error('bad');
+    const clean=migrate(dataObj);
+    if(!clean.projName||clean.projName==='Mevcut GES Projesi'){
+      if(fname)clean.projName=fname.replace(/\.ges\.json$/i,'').replace(/\.json$/i,'').replace(/_/g,' ');
+    }
+    clean.date=today();
+    const pid='p_'+uid();
+    STORE.list.unshift({id:pid,name:clean.projName,loc:clean.projLoc||'',updatedAt:new Date().toISOString(),data:clean});
+    STORE.activeId=pid;
+    D=clean;
+    fileName=fname;isDirty=false;activeModal=null;
+    persistStore(false);render();
+    toast('📂 Proje açıldı: '+D.projName);
+  }catch(e){
+    toast('⚠ Geçersiz GES proje dosyası!');
+  }
+}
+
+async function fileOpen(){
+  if(window.showOpenFilePicker){
+    try{
+      const [h]=await window.showOpenFilePicker({
+        types:[{description:'GES Proje Dosyası (.ges.json)',accept:{'application/json':['.json','.ges']}}]
+      });
+      const f=await h.getFile();
+      const txt=await f.text();
+      fileHandle=h;
+      loadProjectFromText(txt,f.name);
+      return;
+    }catch(err){
+      if(err&&err.name==='AbortError')return;
+    }
+  }
+  const inp=$('#file_in');if(inp){inp.value='';inp.click();}
+}
+
+function switchProject(pid){
+  const p=STORE.list.find(x=>x.id===pid);if(!p)return;
+  persistStore(false);
+  STORE.activeId=p.id;
+  D=migrate(p.data);D.date=today();
+  fileHandle=null;fileName='';isDirty=false;activeModal=null;
+  persistStore(false);render();
+  toast('📁 Proje açıldı: '+D.projName);
+}
+
+function createNewProject(name,loc,count,mode){
+  persistStore(false);
+  let nd;
+  if(mode==='clone'){
+    nd=seed({name,loc,count});
+    nd.stages=JSON.parse(JSON.stringify(D.stages));
+    nd.groups=JSON.parse(JSON.stringify(D.groups));
+    nd.checkDefs=JSON.parse(JSON.stringify(D.checkDefs));
+    const curC=F(D.centers,D.sel)||D.centers[0];
+    const tplQ=curC?{...curC.q}:{};
+    const tplOv=(curC&&curC.ov)?JSON.parse(JSON.stringify(curC.ov)):null;
+    const tplItems=curC?[...getTmIds(curC.id)]:defaultItemIds(nd.checkDefs);
+    nd.centers.forEach(c=>{
+      c.q={...tplQ};
+      if(tplOv)c.ov=JSON.parse(JSON.stringify(tplOv));
+      nd.tmItems[c.id]=[...tplItems];
+    });
+  }else{
+    nd=seed({name,loc,count,emptyIm:mode==='empty'});
+  }
+  const pid='p_'+uid();
+  STORE.list.unshift({id:pid,name:nd.projName,loc:nd.projLoc||'',updatedAt:new Date().toISOString(),data:nd});
+  STORE.activeId=pid;
+  D=nd;fileHandle=null;fileName='';isDirty=true;activeModal=null;
+  persistStore(true);render();
+  toast('📄 Yeni proje oluşturuldu: '+D.projName);
+}
+
+function renderTopbar(){
+  const stTxt=isDirty?'● Dosya güncellenmedi':(fileName?`✓ ${fileName}`:'✓ Kaydedildi');
+  $('#topbar').innerHTML=`
+    <div class="brand">
+      <a href="dashboard.html" style="display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:7px;border:1px solid var(--bd);background:var(--card2);color:var(--tx);text-decoration:none;font-size:12px;font-weight:600;white-space:nowrap" title="EPC Field Ops Paneline Dön">← Panel</a>
+      <span class="brand-tag"><b>EPC</b> FIELD OPS</span>
+      <h1>GES Saha Takip</h1>
+      <input class="proj-in" data-b="projName" value="${E(D.projName)}" title="Aktif proje adı (tıkla düzenle)">
+      <span class="fstat ${isDirty?'dirty':''}" title="Tarayıcıya otomatik kaydedilir; diske yazmak için Kaydet (Ctrl+S)">${E(stTxt)}</span>
+    </div>
+    <div class="filebar">
+      <button class="sm" data-a="modal_new" title="Yeni GES projesi başlat">📄 Yeni Proje</button>
+      <button class="sm" data-a="file_open" title="Bilgisayardan .ges.json proje dosyası aç (Ctrl+O)">📂 Dosya Aç</button>
+      <button class="sm p" data-a="file_save" title="Projeyi dosyaya kaydet (Ctrl+S)">💾 Kaydet</button>
+      <button class="sm" data-a="modal_saveas" title="Yeni isimle kaydet (Ctrl+Shift+S)">📝 Farklı Kaydet</button>
+      <button class="sm" data-a="modal_projs" title="Bu tarayıcıda kayıtlı tüm projeler">📁 Projelerim (${STORE.list.length})</button>
+    </div>`;
+}
+
+function renderModal(){
+  const root=$('#modal-root');if(!root)return;
+  if(!activeModal){root.innerHTML='';return}
+  let body='';
+  if(activeModal==='new'){
+    body=`<h2>📄 Yeni GES Projesi Oluştur</h2>
+      <div class="f"><label>Proje Adı</label><input id="np_name" placeholder="Örn: Konya 25 MW GES" value=""></div>
+      <div class="f"><label>Lokasyon / İşveren (opsiyonel — PDF çıktıda görünür)</label><input id="np_loc" placeholder="Örn: Karapınar / Konya"></div>
+      <div class="f"><label>Başlangıç Trafo Merkezi Sayısı</label><input id="np_cnt" type="number" min="1" max="50" value="10"></div>
+      <div class="f"><label>Başlangıç Şablonu</label>
+        <select id="np_mode">
+          <option value="std">Standart GES Şablonu (varsayılan imalatlar + kabul listesi)</option>
+          <option value="empty">Boş İmalatlarla Başla (her TM'ye sıfırdan kendim ekleyeceğim)</option>
+          <option value="clone">Mevcut Projenin Yapısını Kopyala (imalat & kabul şablonunu al, yapılanları sıfırla)</option>
+        </select>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px">
+        <button data-a="modal_close">İptal</button>
+        <button class="p" data-a="do_new_proj">📄 Projeyi Oluştur</button>
+      </div>`;
+  }else if(activeModal==='saveas'){
+    body=`<h2>📝 Farklı Kaydet</h2>
+      <p class="mu" style="margin-top:0">Projeyi yeni bir isimle hem dosyaya (<code>.ges.json</code>) kaydet hem de istersen Projelerim listesinde yeni kopya olarak sakla.</p>
+      <div class="f"><label>Yeni Proje / Dosya Adı</label><input id="sa_name" value="${E(D.projName)}"></div>
+      <div class="f"><label>Lokasyon / İşveren</label><input id="sa_loc" value="${E(D.projLoc||'')}"></div>
+      <div class="f"><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input id="sa_copy" type="checkbox" style="width:16px;height:16px" checked> Projelerim listesinde ayrı bir kopya olarak sakla</label></div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px">
+        <button data-a="modal_close">İptal</button>
+        <button class="p" data-a="do_saveas">💾 Farklı Kaydet (.ges.json)</button>
+      </div>`;
+  }else if(activeModal==='projs'){
+    body=`<div class="row" style="margin-bottom:10px"><h2 style="margin:0;flex:1">📁 Kayıtlı Projelerim (${STORE.list.length})</h2><button class="sm p" data-a="modal_new">+ Yeni Proje</button></div>
+      <p class="mu" style="margin:0 0 10px">Projeler arasında tek tıkla geçiş yapabilir, her projeyi ayrı <code>.ges.json</code> dosyası olarak indirip başka bilgisayarda açabilirsin.</p>
+      ${STORE.list.map(p=>{
+        const isCur=p.id===STORE.activeId;
+        const tmCnt=(p.data&&p.data.centers)?p.data.centers.length:0;
+        const dt=p.updatedAt?p.updatedAt.slice(0,16).replace('T',' '):'';
+        return `<div class="proj-row ${isCur?'cur':''}">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:13.5px">${isCur?'📌 ':''}${E(p.name)}</div>
+            <div class="mu" style="font-size:11.5px">${p.loc?E(p.loc)+' · ':''}${tmCnt} TM · ${E(dt)}</div>
+          </div>
+          ${isCur?'<span class="chip ok">Aktif</span>':`<button class="xs p" data-a="proj_sw" data-v="${p.id}">Aç</button>`}
+          <button class="xs" data-a="proj_exp" data-v="${p.id}" title=".ges.json indir">⬇</button>
+          ${STORE.list.length>1?`<button class="xs d" data-a="proj_del" data-v="${p.id}" title="Projeyi sil">Sil</button>`:''}
+        </div>`;
+      }).join('')}
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button data-a="modal_close">Kapat</button></div>`;
+  }
+  root.innerHTML=`<div class="modal-bg" data-a="modal_bg"><div class="modal">${body}</div></div>`;
+  const fEl=$('#np_name')||$('#sa_name');if(fEl){fEl.focus();fEl.select();}
+}
+
+function chainOf(c){
+  let prev=null;
+  return D.stages.filter(s=>+c.q[s.id]>0).map(s=>{
+    const t=+c.q[s.id],d=DN[c.id+'|'+s.id]||0,p=Math.max(0,Math.min(100,d/t*100));
+    const pp=prev?prev.p:100;
+    const st=p>=100?'ok':p>0?'go':pp>=D.gate?'rdy':'wait';
+    const o={s,t,d,p,st,pp,bad:p>0&&pp<D.gate};
+    prev=o;return o;
+  });
+}
+function calc(){
+  DN={};
+  D.log.forEach(l=>{const k=l.c+'|'+l.s;DN[k]=(DN[k]||0)+(+l.q||0)});
+  CH={};
+  D.centers.forEach(c=>CH[c.id]=chainOf(c));
+}
+
+function getTmIds(cid){
+  if(!Array.isArray(D.tmItems[cid]))D.tmItems[cid]=defaultItemIds(D.checkDefs);
+  return D.tmItems[cid];
+}
+function getTmDefs(cid,gid){
+  const set=new Set(getTmIds(cid));
+  return D.checkDefs.filter(x=>set.has(x.id)&&(!gid||x.g===gid));
+}
+function getChk(cid,kid){return (D.checks[cid]&&D.checks[cid][kid])||{s:'',n:'',d:''}}
+function setChk(cid,kid,patch){
+  if(!D.checks[cid])D.checks[cid]={};
+  const cur=D.checks[cid][kid]||{s:'',n:'',d:''};
+  D.checks[cid][kid]={...cur,...patch};
+}
+function getRes(cid,kid){
+  const v=getChk(cid,kid);
+  if(v.res&&(v.res.p||v.res.h||v.res.q||v.res.link||v.res.m||v.res.mh)){
+    return{p:+v.res.p||0,h:+v.res.h||0,q:+v.res.q||0,link:v.res.link||'',m:v.res.m||'',mh:+v.res.mh||0,isDef:false};
+  }
+  const k=F(D.checkDefs,kid);
+  if(k&&k.res&&(k.res.p||k.res.h||k.res.q||k.res.link||k.res.m||k.res.mh)){
+    return{p:+k.res.p||0,h:+k.res.h||0,q:+k.res.q||0,link:k.res.link||'',m:k.res.m||'',mh:+k.res.mh||0,isDef:true};
+  }
+  return{p:0,h:0,q:0,link:'',m:'',mh:0,isDef:false};
+}
+function setResField(cid,kid,field,val){
+  const cur=getRes(cid,kid);
+  const next={p:cur.p,h:cur.h,q:cur.q,link:cur.link,m:cur.m,mh:cur.mh};
+  next[field]=(field==='m'||field==='link')?String(val||''):Math.max(0,+val||0);
+  setChk(cid,kid,{res:next});
+}
+function evalItemRes(cid,kid){
+  const r=getRes(cid,kid);
+  const c=F(D.centers,cid);
+  const shift=Math.max(1,+D.shiftHours||8);
+  let mult=1,baseQty=0,baseUnit='';
+  if(r.link&&c){
+    baseQty=+c.q[r.link]||0;
+    const st=F(D.stages,r.link);
+    baseUnit=st?stUnit(c,st):'adet';
+    mult=(r.q>0&&baseQty>0)?(baseQty/r.q):0;
+  }
+  const mh=r.p*r.h*mult;
+  const md=mh/shift;
+  const machBase=r.mh>0?r.mh:(r.m&&r.h>0?r.h:0);
+  const machH=machBase*mult;
+  return{...r,mult,baseQty,baseUnit,mh,md,machH};
+}
+function getStNorm(s){
+  const n=(s&&s.norm)||{};
+  return{p:+n.p||0,h:+n.h||0,q:+n.q||0,m:n.m||'',mh:+n.mh||0};
+}
+function setStNormField(sid,field,val){
+  const s=F(D.stages,sid);if(!s)return;
+  if(!s.norm)s.norm={p:0,h:0,q:0,m:'',mh:0};
+  s.norm[field]=(field==='m')?String(val||''):Math.max(0,+val||0);
+}
+function evalStageRes(c,s){
+  const n=getStNorm(s);
+  const shift=Math.max(1,+D.shiftHours||8);
+  const tgt=+c.q[s.id]||0,done=DN[c.id+'|'+s.id]||0;
+  const rem=Math.max(0,tgt-done);
+  const mult=(rem>0&&n.q>0)?(rem/n.q):0;
+  const mh=n.p*n.h*mult;
+  const md=mh/shift;
+  const machBase=n.mh>0?n.mh:(n.m&&n.h>0?n.h:0);
+  const machH=machBase*mult;
+  return{...n,rem,mult,mh,md,machH};
+}
+function calcResourcePlan(){
+  const shift=Math.max(1,+D.shiftHours||8);
+  const tDays=Math.max(1,+D.targetDays||10);
+  const actSt=activeStages();
+
+  // Önce tüm TM'ler için kalan iş yükünü hesapla (biten TM'leri ayırt etmek için)
+  const allRows=[];
+  D.centers.forEach(c=>{
+    let openCnt=0,ratedCnt=0,imMH=0,chkMH=0,maxCrew=0,mchH=0;
+    const mMap={};
+    // 1) Kalan yüksek metrajlı imalatlar (Ayak, Masa, Panel, İnverter vb.)
+    actSt.forEach(s=>{
+      const er=evalStageRes(c,s);
+      if(er.mh>0||er.machH>0){
+        imMH+=er.mh;
+        if(er.p>maxCrew)maxCrew=er.p;
+        if(er.machH>0){
+          const mn=(er.m||'İş Makinesi').trim();
+          mMap[mn]=(mMap[mn]||0)+er.machH;
+          mchH+=er.machH;
+        }
+      }
+    });
+    // 2) Kabul kontrol maddeleri (orantılı veya sabit)
+    getTmDefs(c.id).forEach(k=>{
+      const v=getChk(c.id,k.id);
+      const inc=resScope==='issue'?(v.s==='issue'):(v.s!=='ok');
+      if(!inc)return;
+      openCnt++;
+      const er=evalItemRes(c.id,k.id);
+      if(er.mh>0||er.machH>0){
+        ratedCnt++;
+        chkMH+=er.mh;
+        if(er.p>maxCrew)maxCrew=er.p;
+        if(er.machH>0){
+          const mn=(er.m||'İş Makinesi').trim();
+          mMap[mn]=(mMap[mn]||0)+er.machH;
+          mchH+=er.machH;
+        }
+      }
+    });
+    const mh=imMH+chkMH;
+    const imMD=imMH/shift,chkMD=chkMH/shift,md=mh/shift;
+    const reqP=md>0?Math.max(maxCrew,Math.ceil(md/tDays)):0;
+    const hasWork=(openCnt>0||mh>0||mchH>0);
+    allRows.push({c,openCnt,ratedCnt,imMH,chkMH,mh,imMD,chkMD,md,maxCrew,reqP,mMap,mchH,hasWork});
+  });
+
+  // Sadece kalan işi olan (bitmemiş) TM'leri aktif havuza al
+  const activeRows=allRows.filter(r=>r.hasWork);
+  const doneCenters=allRows.filter(r=>!r.hasWork).map(r=>r.c);
+  const activeIds=new Set(activeRows.map(r=>r.c.id));
+
+  const selIds=resTms.filter(id=>activeIds.has(id));
+  const isFiltered=selIds.length>0&&selIds.length<activeRows.length;
+  const selSet=isFiltered?new Set(selIds):null;
+  const actPh=activePhaseId?F(D.phases||[],activePhaseId):null;
+  const scopeLabel=isFiltered
+    ?(actPh?`${actPh.n} (${selIds.length}/${activeRows.length} TM)`:`Seçili ${selIds.length}/${activeRows.length} TM`)
+    :`Kalan İşler (${activeRows.length} TM)`;
+
+  let totItems=0,ratedItems=0,totImMH=0,totChkMH=0,totMachH=0,allTotMH=0;
+  const totMach={};
+  const rows=[];
+  activeRows.forEach(r=>{
+    allTotMH+=r.mh;
+    if(selSet&&!selSet.has(r.c.id))return;
+    totItems+=r.openCnt;ratedItems+=r.ratedCnt;totImMH+=r.imMH;totChkMH+=r.chkMH;totMachH+=r.mchH;
+    Object.entries(r.mMap).forEach(([mn,h])=>{totMach[mn]=(totMach[mn]||0)+h});
+    rows.push(r);
+  });
+
+  const totMH=totImMH+totChkMH;
+  const totImMD=totImMH/shift,totChkMD=totChkMH/shift,totMD=totMH/shift,allTotMD=allTotMH/shift;
+  const reqTotalP=totMD>0?Math.ceil(totMD/tDays):0;
+  const reqTeams=reqTotalP>0?Math.max(1,Math.ceil(reqTotalP/4)):0;
+  const machList=Object.entries(totMach).sort((a,b)=>b[1]-a[1]).map(([name,hrs])=>{const days=hrs/shift;return{name,hrs,days,reqCount:Math.max(1,Math.ceil(days/tDays))}});
+  const totReqMach=machList.reduce((a,m)=>a+m.reqCount,0);
+  return{shift,tDays,isFiltered,selIds,selCount:isFiltered?selIds.length:activeRows.length,activeRows,doneCenters,scopeLabel,allTotMD,totItems,ratedItems,totImMH,totChkMH,totMH,totImMD,totChkMD,totMD,reqTotalP,reqTeams,totMachH,totMachD:totMachH/shift,totReqMach,machList,rows};
+}
+function chkStats(cid,gid){
+  const items=getTmDefs(cid,gid);
+  let total=0,ok=0,issue=0;
+  items.forEach(x=>{
+    const st=getChk(cid,x.id).s;
+    total++;
+    if(st==='ok')ok++;
+    else if(st==='issue')issue++;
+  });
+  const pct=total?ok/total*100:0;
+  return{total,ok,issue,left:total-ok,pct};
+}
+function stName(c,s){return (c&&c.ov&&c.ov[s.id]&&c.ov[s.id].n)||s.n}
+function stUnit(c,s){return (c&&c.ov&&c.ov[s.id]&&c.ov[s.id].u)||s.u}
+function activeStages(){return D.stages.filter(s=>D.centers.some(c=>(+c.q[s.id]||0)>0))}
+function stageColName(s){
+  const c=D.centers.find(x=>(+x.q[s.id]||0)>0&&x.ov&&x.ov[s.id]&&x.ov[s.id].n);
+  return c?c.ov[s.id].n:s.n;
+}
+function stageColUnit(s){
+  const c=D.centers.find(x=>(+x.q[s.id]||0)>0&&x.ov&&x.ov[s.id]&&x.ov[s.id].u);
+  return c?c.ov[s.id].u:s.u;
+}
+function setStOv(cid,sid,field,val){
+  const c=F(D.centers,cid),s=F(D.stages,sid);if(!c||!s)return;
+  const txt=String(val||'').trim();if(!txt)return;
+  if(s.onlyCid===cid){s[field]=txt;return}
+  if(!c.ov)c.ov={};
+  if(!c.ov[sid])c.ov[sid]={};
+  c.ov[sid][field]=txt;
+}
+function findStageStat(cid,kw){
+  const c=F(D.centers,cid);
+  const o=(CH[cid]||[]).find(x=>stName(c,x.s).toLowerCase().includes(kw));
+  return o?{d:o.d,t:o.t,p:o.p,u:stUnit(c,o.s),s:o.s}:null;
+}
+function findStageFull(c,kw){
+  const s=D.stages.find(x=>stName(c,x).toLowerCase().includes(kw));
+  if(!s)return null;
+  const t=+c.q[s.id]||0,d=DN[c.id+'|'+s.id]||0,p=t?Math.max(0,Math.min(100,d/t*100)):0;
+  return{s,d,t,p,u:stUnit(c,s)};
+}
+function setDone(cid,sid,newVal){
+  const target=Math.max(0,+newVal||0);
+  const cur=DN[cid+'|'+sid]||0;
+  const delta=target-cur;
+  if(!delta)return;
+  const ex=D.log.find(l=>l.d===D.date&&l.c===cid&&l.s===sid&&(+l.p||0)===0);
+  if(ex){
+    ex.q=(+ex.q||0)+delta;
+    if(ex.q===0)D.log=D.log.filter(l=>l.id!==ex.id);
+  }else{
+    D.log.push({id:uid(),d:D.date,c:cid,s:sid,q:delta,p:0});
+  }
+}
+function groupStages(cid,g){
+  if(!g.kw||!g.kw.length)return [];
+  return (CH[cid]||[]).filter(o=>g.kw.some(k=>o.s.n.toLowerCase().includes(k)));
+}
+
+const opt=(a,v,k='n')=>'<option value="">— seç —</option>'+a.map(x=>`<option value="${x.id}" ${x.id===v?'selected':''}>${E(x[k])}</option>`).join('');
+const TABS=[['m','🗺 Topoloji & Merkezler'],['g','📊 Yönetici Özeti'],['w','🌦 Hava Durumu'],['a','⚙️ Ayarlar']];
+
+/* === HAVA DURUMU & OFF GÜN TAKVİM MOTORU (GEÇEN YIL GERÇEK METEOROLOJİ VERİSİ) === */
+const TR_DAYS=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+const TR_MONS=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+function fmtDateTR(dt){return `${dt.getDate()} ${TR_MONS[dt.getMonth()]} ${dt.getFullYear()} (${TR_DAYS[dt.getDay()]})`}
+function isoOf(dt){const z=n=>String(n).padStart(2,'0');return `${dt.getFullYear()}-${z(dt.getMonth()+1)}-${z(dt.getDate())}`}
+function mdOf(dt){const z=n=>String(n).padStart(2,'0');return `${z(dt.getMonth()+1)}-${z(dt.getDate())}`}
+function wmoInfo(code){
+  const c=+code;
+  if(c===0)return{ico:'☀️',txt:'Açık'};
+  if(c<=3)return{ico:'⛅',txt:'Parçalı Bulutlu'};
+  if(c===45||c===48)return{ico:'🌫️',txt:'Sisli'};
+  if(c>=51&&c<=57)return{ico:'🌦️',txt:'Çiseleme'};
+  if(c>=61&&c<=67)return{ico:'🌧️',txt:'Yağmurlu'};
+  if((c>=71&&c<=77)||c===85||c===86)return{ico:'❄️',txt:'Kar Yağışlı'};
+  if(c>=80&&c<=82)return{ico:'⛈️',txt:'Sağanak Yağış'};
+  if(c>=95)return{ico:'🌩️',txt:'Fırtına'};
+  return{ico:'☁️',txt:'Bulutlu'};
+}
+
+function calcWeatherOff(targetWorkDays){
+  const w=D.weather||{};
+  const tDays=Math.max(1,+targetWorkDays||+D.targetDays||10);
+  const startBase=new Date((D.date||today())+'T12:00:00');
+  const dailyMap={};
+  (w.daily||[]).forEach(x=>{if(x&&x.md)dailyMap[x.md]=x});
+  const hasData=(w.daily||[]).length>0;
+
+  const snowThr=Math.max(0.1,+w.snowThr||1);
+  const rainThr=Math.max(1,+w.rainThr||10);
+  const windThr=Math.max(10,+w.windThr||45);
+  const coldThr=(w.coldThr===''||w.coldThr===undefined)?-5:+w.coldThr;
+  const sunRule=w.sundayRule||'all';
+  const extraOff=Math.max(0,+w.extraOff||0);
+  const manWOff=hasData?0:Math.max(0,+w.manualWeatherOff||0);
+
+  let workable=0,sunIdx=0,calIdx=0;
+  let sundayOff=0,weatherOff=0,weatherOnlyOff=0,overlapOff=0;
+  let snowDays=0,rainDays=0,windDays=0,coldDays=0;
+  let fixedWorkable=0;
+  const dayList=[];
+  const maxIter=Math.min(365,tDays*3+60);
+
+  while(workable<tDays && calIdx<maxIter){
+    const dt=new Date(startBase.getTime()+calIdx*86400000);
+    const dow=dt.getDay();
+    let isSunOff=false;
+    if(dow===0){
+      if(sunRule==='all')isSunOff=true;
+      else if(sunRule==='two')isSunOff=(sunIdx%2===0);
+      else if(sunRule==='one')isSunOff=(sunIdx%4===0);
+      sunIdx++;
+    }
+    const md=mdOf(dt);
+    const rec=dailyMap[md]||null;
+    const reasons=[];
+    let isWOff=false;
+    if(rec){
+      if((+rec.snow||0)>=snowThr){isWOff=true;snowDays++;reasons.push(`❄️ Kar (${N(rec.snow)} cm)`)}
+      if((+rec.rain||0)>=rainThr){isWOff=true;rainDays++;reasons.push(`🌧️ Yağmur (${N(rec.rain)} mm)`)}
+      if((+rec.wind||0)>=windThr){isWOff=true;windDays++;reasons.push(`💨 Rüzgar (${Math.round(rec.wind)} km/s)`)}
+      if(((+rec.tmin)<=coldThr && (+rec.tmax)<=1) || (+rec.tmin)<=(coldThr-5)){isWOff=true;coldDays++;reasons.push(`🥶 Don (${Math.round(rec.tmin)}°C)`)}
+    }
+    if(isSunOff)reasons.unshift('🗓️ Pazar');
+    const isOff=isSunOff||isWOff;
+    if(isSunOff)sundayOff++;
+    if(isWOff)weatherOff++;
+    if(isWOff&&!isSunOff)weatherOnlyOff++;
+    if(isWOff&&isSunOff)overlapOff++;
+    if(!isOff){
+      workable++;
+      if(calIdx<tDays)fixedWorkable++;
+    }
+    dayList.push({dt,iso:isoOf(dt),md,rec,isSunOff,isWOff,isOff,reasons});
+    calIdx++;
+  }
+
+  const totalOff=(calIdx-workable)+extraOff+manWOff;
+  const calendarDays=tDays+totalOff;
+  const endDt=new Date(startBase.getTime()+Math.max(0,calendarDays-1)*86400000);
+  const netWorkInFixed=Math.max(1,fixedWorkable-extraOff-Math.min(manWOff,Math.max(0,fixedWorkable-1)));
+  return{
+    hasData,tDays,totalOff,calendarDays,estEndDate:fmtDateTR(endDt),
+    sundayOff,weatherOff,weatherOnlyOff,overlapOff,extraOff,manWOff,
+    snowDays,rainDays,windDays,coldDays,netWorkInFixed,dayList
+  };
+}
+
+function normCityTR(s){
+  return String(s||'').replace(/İ/g,'i').replace(/I/g,'i').toLowerCase()
+    .replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').trim();
+}
+
+async function fetchWeatherHistory(){
+  const w=D.weather;
+  const il=(($('#w_il')?.value??w.il)||'').trim();
+  const ilce=(($('#w_ilce')?.value??w.ilce)||'').trim();
+  w.il=il;w.ilce=ilce;
+  if(!il&&!ilce){toast('⚠ Lütfen en az İl veya İlçe adını girin.');return}
+
+  wLoading=true;wErr='';render();
+  try{
+    // 1. İl / İlçe koordinat çözümleme (Open-Meteo Geocoding, ücretsiz & API anahtarsız)
+    const queries=[];
+    if(ilce)queries.push(ilce);
+    if(ilce&&il)queries.push(`${ilce} ${il}`);
+    if(il)queries.push(il);
+    let hit=null;
+    const nIl=normCityTR(il);
+    for(const q of queries){
+      const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=tr&countryCode=TR`);
+      if(!r.ok)continue;
+      const js=await r.json();
+      if(js&&Array.isArray(js.results)&&js.results.length){
+        if(nIl){
+          hit=js.results.find(x=>normCityTR(x.admin1||'').includes(nIl)||normCityTR(x.name||'').includes(nIl))||js.results[0];
+        }else{
+          hit=js.results[0];
+        }
+        if(hit)break;
+      }
+    }
+    if(!hit)throw new Error(`"${ilce||il}" için Türkiye konumu bulunamadı. İl/ilçe yazımını kontrol edin.`);
+
+    // 2. Geçen yılın aynı tarih aralığı (en az 120 gün çek ki hedef süre değişince anında yeniden hesaplansın)
+    const startBase=new Date((D.date||today())+'T12:00:00');
+    const spanDays=Math.min(360,Math.max(120,(+D.targetDays||30)*2+30));
+    const curYear=startBase.getFullYear();
+    const tryYears=[...new Set([curYear-1,2024,2023])];
+    let arch=null,usedYear=null;
+
+    for(const yr of tryYears){
+      const sDt=new Date(yr,startBase.getMonth(),startBase.getDate(),12,0,0);
+      const eDt=new Date(sDt.getTime()+(spanDays-1)*86400000);
+      const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${hit.latitude}&longitude=${hit.longitude}&start_date=${isoOf(sDt)}&end_date=${isoOf(eDt)}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_speed_10m_max&timezone=Europe%2FIstanbul`;
+      const resp=await fetch(url);
+      if(!resp.ok)continue;
+      const js=await resp.json();
+      if(js&&js.daily&&Array.isArray(js.daily.time)&&js.daily.time.length>=30){
+        const validCnt=js.daily.temperature_2m_max.filter(v=>v!=null).length;
+        if(validCnt>=Math.min(25,js.daily.time.length*0.6)){
+          arch=js.daily;usedYear=yr;break;
+        }
+      }
+    }
+    if(!arch)throw new Error('Geçen yıl meteoroloji arşivi alınamadı. İnternet bağlantınızı kontrol edin.');
+
+    w.lat=hit.latitude;w.lon=hit.longitude;
+    w.resolvedName=[hit.name,hit.admin1].filter(Boolean).join(', ');
+    w.histYear=usedYear;
+    w.fetchedAt=today();
+    w.daily=arch.time.map((t,i)=>({
+      md:t.slice(5,10),
+      hd:t,
+      code:arch.weather_code[i]??0,
+      tmax:arch.temperature_2m_max[i]??0,
+      tmin:arch.temperature_2m_min[i]??0,
+      rain:arch.precipitation_sum[i]??0,
+      snow:arch.snowfall_sum[i]??0,
+      wind:arch.wind_speed_10m_max[i]??0
+    }));
+    wLoading=false;wErr='';
+    save();render();
+    const wo=calcWeatherOff();
+    toast(`🌦 ${w.resolvedName} (${usedYear}) verileri alındı: +${wo.totalOff} ilave off gün!`);
+  }catch(err){
+    wLoading=false;
+    wErr=(err&&err.message)?err.message:'Hava verileri çekilemedi (internet bağlantısı gerekli).';
+    render();
+    toast('⚠ '+wErr);
+  }
+}
+
+function vW(){
+  const w=D.weather||{};
+  const RP=calcResourcePlan();
+  const WO=calcWeatherOff(RP.tDays);
+  const locTxt=w.resolvedName||[w.ilce,w.il].filter(Boolean).join(' / ')||'Konum girilmedi';
+  const reqPFixed=RP.totMD>0?Math.ceil(RP.totMD/WO.netWorkInFixed):0;
+  const reqTeamsFixed=reqPFixed>0?Math.max(1,Math.ceil(reqPFixed/4)):0;
+  const shownDays=wFilter==='off'?WO.dayList.filter(d=>d.isOff):WO.dayList;
+
+  const reasonParts=[];
+  if(WO.snowDays)reasonParts.push(`<b>${WO.snowDays} gün kar yağışı</b>`);
+  if(WO.rainDays)reasonParts.push(`<b>${WO.rainDays} gün yoğun yağmur</b>`);
+  if(WO.windDays)reasonParts.push(`<b>${WO.windDays} gün şiddetli rüzgar</b>`);
+  if(WO.coldDays)reasonParts.push(`<b>${WO.coldDays} gün aşırı don</b>`);
+
+  return `<div class="card">
+    <div class="row" style="margin-bottom:10px;gap:8px">
+      <div style="flex:1">
+        <h2 style="margin:0;font-size:16px">🌦 Şantiye Hava Durumu & İlave Off Gün Analizi</h2>
+        <div class="sub">Geçen yılın aynı tarihlerindeki gerçek meteoroloji verilerine ve Pazar/tatil takvimine göre çalışılamayacak günleri otomatik hesaplar.</div>
+      </div>
+      <button class="sm" data-a="tab" data-v="g">← Yönetici Özetine Dön</button>
+    </div>
+
+    <div class="w-fgrid" style="margin-bottom:10px">
+      <div><label>İl</label><input id="w_il" data-b="weather.il" value="${E(w.il||'')}" placeholder="örn: Ankara"></div>
+      <div><label>İlçe</label><input id="w_ilce" data-b="weather.ilce" value="${E(w.ilce||'')}" placeholder="örn: Elmadağ"></div>
+      <div><label>Hedef Fiili İş Günü</label><input type="number" min="1" max="365" data-b="targetDays" value="${RP.tDays}"></div>
+      <div><label>Pazar / Hafta Tatili</label>
+        <select data-b="weather.sundayRule">
+          <option value="all" ${w.sundayRule==='all'?'selected':''}>Tüm Pazarlar Tatil</option>
+          <option value="two" ${w.sundayRule==='two'?'selected':''}>Ayda 2 Pazar Tatil</option>
+          <option value="one" ${w.sundayRule==='one'?'selected':''}>Ayda 1 Pazar Tatil</option>
+          <option value="none" ${w.sundayRule==='none'?'selected':''}>Pazarları Çalışılıyor (0)</option>
+        </select>
+      </div>
+      <div><label>Resmi Tatil / Ek İzin (gün)</label><input type="number" min="0" max="60" data-b="weather.extraOff" value="${w.extraOff||0}"></div>
+      <div style="display:flex;align-items:flex-end">
+        <button class="p" style="width:100%" data-a="w_fetch" ${wLoading?'disabled':''}>${wLoading?'⏳ Veriler Çekiliyor...':'🔍 Geçen Yıl Hava Verisini Çek'}</button>
+      </div>
+    </div>
+
+    ${wErr?`<div style="padding:8px 11px;border-radius:9px;background:var(--bad2);color:var(--bad);font-size:12.5px;margin-bottom:10px">⚠ ${E(wErr)}</div>`:''}
+
+    <div class="row" style="gap:8px;padding:8px 10px;background:var(--card2);border:1px solid var(--bd);border-radius:10px;font-size:12px">
+      <span class="mu" style="font-weight:700">⚙ Çalışılamaz Hava Eşikleri:</span>
+      <span class="row" style="gap:4px">❄️ Kar ≥ <input type="number" step="0.5" min="0.1" data-b="weather.snowThr" value="${w.snowThr}" style="width:52px;padding:2px 5px;font-size:12px"> cm</span>
+      <span class="row" style="gap:4px">🌧️ Yağmur ≥ <input type="number" step="1" min="1" data-b="weather.rainThr" value="${w.rainThr}" style="width:52px;padding:2px 5px;font-size:12px"> mm</span>
+      <span class="row" style="gap:4px">💨 Rüzgar ≥ <input type="number" step="5" min="15" data-b="weather.windThr" value="${w.windThr}" style="width:54px;padding:2px 5px;font-size:12px"> km/s</span>
+      <span class="row" style="gap:4px">🥶 Don ≤ <input type="number" step="1" data-b="weather.coldThr" value="${w.coldThr}" style="width:52px;padding:2px 5px;font-size:12px"> °C</span>
+      ${!WO.hasData?`<span class="row" style="gap:4px;margin-left:auto">Manuel Hava Off: <input type="number" min="0" max="60" data-b="weather.manualWeatherOff" value="${w.manualWeatherOff||0}" style="width:52px;padding:2px 5px;font-size:12px"> gün</span>`:`<span class="sp"></span><span class="chip ok">📍 ${E(w.resolvedName)} · Ref: ${w.histYear} (${w.daily.length} gün)</span>`}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="w-summary">
+      ${WO.hasData
+        ? `📅 Bugünden itibaren <b>${RP.tDays} fiili iş günü</b> hedefin için <b>${E(locTxt)}</b> bölgesinde geçen yıl (<b>${w.histYear}</b>) bu tarihler arasındaki meteoroloji verileri incelendi: <b>${WO.weatherOff} gün hava muhalefeti</b>${reasonParts.length?' ('+reasonParts.join(', ')+')':''} ve <b>${WO.sundayOff} Pazar${WO.extraOff?` + ${WO.extraOff} ek tatil`:''}</b>${WO.overlapOff?` (${WO.overlapOff} gün çakışma tek sayıldı)`:''} olmak üzere toplam <b class="warn">+${WO.totalOff} ilave off gün</b> çalışma yapılamayacağı öngörülüyor.<br>➡ <b>${RP.tDays} fiili iş gününü</b> tamamlamak için takvimde <b>${WO.calendarDays} gün</b> (tahmini bitiş: <b>${WO.estEndDate}</b>) planlanmalıdır.`
+        : `📍 Yukarıdan şantiyenin bulunduğu <b>İl ve İlçe</b> bilgisini yazıp <b>"🔍 Geçen Yıl Hava Verisini Çek"</b> butonuna bastığında, geçen yılın aynı tarihlerindeki gerçek kar/yağmur/rüzgar verileri çekilir. Şu an sadece tatil takvimine göre <b class="warn">+${WO.totalOff} ilave off gün</b> (${WO.sundayOff} Pazar${WO.extraOff?` + ${WO.extraOff} ek tatil`:''}${WO.manWOff?` + ${WO.manWOff} manuel hava`:''}) hesaplandı.`
+      }
+    </div>
+
+    <div class="grid" style="margin-bottom:10px">
+      <div class="kpi"><div class="mu">Hedef Fiili İş Günü</div><b>${RP.tDays}</b> <span class="mu">iş günü</span><div class="sub">Kapsam: ${E(RP.scopeLabel)}</div></div>
+      <div class="kpi"><div class="mu">Hava Muhalefeti (Off)</div><b class="${WO.weatherOff||WO.manWOff?'bad':'ok'}">+${WO.hasData?WO.weatherOff:WO.manWOff}</b> <span class="mu">gün</span><div class="sub">${WO.hasData?`❄️${WO.snowDays} · 🌧️${WO.rainDays} · 💨${WO.windDays} · 🥶${WO.coldDays}`:'Henüz veri çekilmedi'}</div></div>
+      <div class="kpi"><div class="mu">Pazar & Ek Tatil</div><b>+${WO.sundayOff+WO.extraOff}</b> <span class="mu">gün</span><div class="sub">${WO.sundayOff} Pazar${WO.extraOff?` + ${WO.extraOff} resmi/izin`:''}${WO.overlapOff?` (${WO.overlapOff} çakışan)`:''}</div></div>
+      <div class="kpi"><div class="mu">Toplam İlave Off & Bitiş</div><b class="warn">+${WO.totalOff}</b> <span class="mu">off gün</span><div class="sub"><b>${WO.calendarDays} takvim günü</b> · ${WO.estEndDate}</div></div>
+    </div>
+
+    ${RP.totMD>0?`<div style="padding:9px 12px;border-radius:10px;background:var(--ac2);border:1px solid color-mix(in srgb,var(--ac) 45%,var(--bd));font-size:12.5px">
+      💡 <b>"Hayır, ${RP.tDays} takvim gününü geçemem (tarih sabit)" dersen:</b> Bu ${RP.tDays} takvim günü içinde hava/tatil sonrası sadece <b>${WO.netWorkInFixed} fiili çalışma günü</b> kalır → <b>${N(RP.totMD)} adam-gün</b> işi zamanında bitirmek için <b>${RP.reqTotalP} kişi</b> yerine <b class="warn" style="font-size:14px">${reqPFixed} kişi (~${reqTeamsFixed} ekip)</b> sahaya sürmen gerekir.
+    </div>`:''}
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:8px;gap:6px">
+      <h2 style="margin:0;flex:1">📆 Gün Gün Çalışma & Hava Takvimi (${WO.dayList.length} takvim günü → ${RP.tDays} iş günü)</h2>
+      <button class="xs pill ${wFilter==='all'?'on':''}" data-a="w_filter" data-v="all">Tümü (${WO.dayList.length})</button>
+      <button class="xs pill ${wFilter==='off'?'on':''}" data-a="w_filter" data-v="off">⛔ Sadece Off Günler (${WO.dayList.filter(d=>d.isOff).length})</button>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr>
+        <th class="l">Tarih</th><th class="l">Ref. Tarih</th><th class="l">Hava (Geçen Yıl)</th><th>Min / Max °C</th><th>Yağış</th><th>Kar</th><th>Rüzgar</th><th class="l">Çalışma Durumu</th>
+      </tr></thead>
+      <tbody>
+        ${shownDays.map(d=>{
+          const wi=d.rec?wmoInfo(d.rec.code):null;
+          const rCls=d.isWOff?'w-off-row':(d.isSunOff?'w-sun-row':'');
+          return `<tr class="${rCls}">
+            <td class="l nw"><b>${fmtDateTR(d.dt)}</b></td>
+            <td class="l mu nw">${d.rec?E(d.rec.hd):'–'}</td>
+            <td class="l nw">${wi?`${wi.ico} ${wi.txt}`:'<span class="mu">Veri yok</span>'}</td>
+            <td class="nw">${d.rec?`${Math.round(d.rec.tmin)}° / <b>${Math.round(d.rec.tmax)}°</b>`:'–'}</td>
+            <td class="${d.rec&&d.rec.rain>=w.rainThr?'bad':''}">${d.rec&&d.rec.rain>0?N(d.rec.rain)+' mm':'–'}</td>
+            <td class="${d.rec&&d.rec.snow>=w.snowThr?'bad':''}">${d.rec&&d.rec.snow>0?N(d.rec.snow)+' cm':'–'}</td>
+            <td class="${d.rec&&d.rec.wind>=w.windThr?'bad':''}">${d.rec?Math.round(d.rec.wind)+' km/s':'–'}</td>
+            <td class="l">${d.isOff?`<span class="chip bad" style="padding:1px 7px;font-size:11px">⛔ OFF: ${d.reasons.join(' + ')}</span>`:'<span class="chip ok" style="padding:1px 7px;font-size:11px">✅ Çalışılır</span>'}</td>
+          </tr>`;
+        }).join('')||'<tr><td colspan="8" class="mu" style="padding:14px">Gösterilecek gün yok.</td></tr>'}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+
+function render(){
+  const sy=window.scrollY;
+  const tmBox=$('.tm-list'),tmSy=tmBox?tmBox.scrollTop:0;
+  const libBox=$('.lib-scroll'),libSy=libBox?libBox.scrollTop:0;
+  calc();
+  if(!['m','g','w','a'].includes(D.tab))D.tab='g';
+  renderTopbar();
+  $('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="tab ${D.tab===k?'on':''}" data-a="tab" data-v="${k}">${n}</button>`).join('');
+  $('#v').innerHTML=({g:vG,m:vM,w:vW,a:vA})[D.tab]();
+  renderModal();
+  window.scrollTo(0,sy);
+  const tmBox2=$('.tm-list');if(tmBox2)tmBox2.scrollTop=tmSy;
+  const libBox2=$('.lib-scroll');if(libBox2)libBox2.scrollTop=libSy;
+}
+
+const tpl=(sid,cid)=>D.teams.filter(t=>t.s===sid&&(cid===undefined||t.c===cid)).reduce((a,t)=>a+(+t.p||0),0);
+function stats(s){
+  const r={t:0,d:0,ok:0,go:0,rdy:0,wait:0};
+  D.centers.forEach(c=>{
+    const o=CH[c.id].find(x=>x.s.id===s.id);if(!o)return;
+    r.t+=o.t;r.d+=Math.min(o.t,o.d);r[o.st]++;
+  });
+  let q=0,p=0;
+  D.log.forEach(l=>{if(l.s===s.id&&+l.p>0){q+=+l.q||0;p+=+l.p}});
+  r.rate=p?q/p:0;r.ppl=tpl(s.id);
+  r.eta=r.rate&&r.ppl&&r.t>r.d?(r.t-r.d)/(r.rate*r.ppl):null;
+  return r;
+}
+
+/* === YÖNETİCİ ÖZETİ (EXECUTIVE DASHBOARD) === */
+function buildSummaryData(){
+  const all=[];D.centers.forEach(c=>all.push(...CH[c.id]));
+  const ov=all.length?all.reduce((a,o)=>a+o.p,0)/all.length:0;
+
+  let ckTot=0,ckOk=0,ckIss=0,ready100=0,near80=0;
+  const tmList=[];
+  const issByKey={};
+
+  D.centers.forEach((c,idx)=>{
+    const ch=CH[c.id]||[],imPct=ch.length?ch.reduce((a,o)=>a+o.p,0)/ch.length:0;
+    const cs=chkStats(c.id);
+    ckTot+=cs.total;ckOk+=cs.ok;ckIss+=cs.issue;
+    if(cs.total>0&&cs.ok===cs.total)ready100++;
+    else if(cs.pct>=80)near80++;
+    tmList.push({c,idx,imPct,cs,meta:D.meta[c.id]||{}});
+
+    getTmDefs(c.id).forEach(k=>{
+      const v=getChk(c.id,k.id);
+      if(v.s==='issue'){
+        if(!issByKey[k.id])issByKey[k.id]={k,grp:F(D.groups,k.g),tms:[]};
+        issByKey[k.id].tms.push({id:c.id,n:c.n,note:v.n||''});
+      }
+    });
+  });
+
+  const ckPct=ckTot?ckOk/ckTot*100:0;
+  const ckWait=Math.max(0,ckTot-ckOk-ckIss);
+  const ST=activeStages().map(s=>({s,name:stageColName(s),unit:stageColUnit(s),r:stats(s)}));
+
+  // İstasyon (Topoloji kutucuğu) bazında genel darboğaz özeti
+  const grpStats=D.groups.map(g=>{
+    let tot=0,ok=0,iss=0;
+    D.centers.forEach(c=>{const gs=chkStats(c.id,g.id);tot+=gs.total;ok+=gs.ok;iss+=gs.issue});
+    const wait=Math.max(0,tot-ok-iss);
+    const pct=tot?ok/tot*100:0,issPct=tot?iss/tot*100:0;
+    return{g,tot,ok,iss,wait,pct,issPct};
+  }).filter(x=>x.tot>0);
+
+  const recurring=Object.values(issByKey).sort((a,b)=>b.tms.length-a.tms.length);
+  return{ov,ckTot,ckOk,ckIss,ckWait,ckPct,ready100,near80,tmList,ST,grpStats,recurring};
+}
+
+function vG(){
+  const S=buildSummaryData();
+  const RP=calcResourcePlan();
+  const WO=calcWeatherOff(RP.tDays);
+  const sortedTms=[...S.tmList].sort((a,b)=>{
+    if(execSort==='kabul')return (b.cs.pct-a.cs.pct)||(b.imPct-a.imPct);
+    if(execSort==='imalat')return (b.imPct-a.imPct)||(b.cs.pct-a.cs.pct);
+    return a.idx-b.idx;
+  });
+
+  return `<div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <div>
+        <h2 style="margin:0;font-size:16px">📊 ${E(D.projName)} — Yönetici Özeti</h2>
+        <div class="sub">${D.projLoc?E(D.projLoc)+' · ':''}${D.centers.length} Trafo Merkezi · Güncel Tarih: ${D.date}</div>
+      </div>
+      <span class="sp"></span>
+      <button class="p sm" data-a="print_summary">🖨 Proje Özet Raporu (PDF)</button>
+      <button class="sm" data-a="csv">📊 Excel (CSV) İndir</button>
+    </div>
+
+    <div class="grid">
+      <div class="kpi">
+        <div class="mu">Genel İmalat</div>
+        <b>%${Math.round(S.ov)}</b>
+        <div class="bar"><i style="width:${S.ov}%"></i></div>
+        <div class="sub">${S.ST.length} aktif imalat kalemi</div>
+      </div>
+      <div class="kpi">
+        <div class="mu">Kabul Hazırlığı</div>
+        <b class="ok">%${Math.round(S.ckPct)}</b>
+        <div class="bar ok"><i style="width:${S.ckPct}%"></i></div>
+        <div class="sub">${S.ckOk} / ${S.ckTot} kontrol tamam</div>
+      </div>
+      <div class="kpi">
+        <div class="mu">Kabule Hazır Merkez</div>
+        <b class="ok">${S.ready100}</b> <span class="mu">/ ${D.centers.length} TM</span>
+        <div class="sub">${S.near80?`+${S.near80} TM %80 üzerinde`:'Tamamlanan (%100) merkezler'}</div>
+      </div>
+      <div class="kpi">
+        <div class="mu">Kabulde Eksik (⚠)</div>
+        <b class="${S.ckIss?'bad':'ok'}">${S.ckIss}</b> <span class="mu">madde</span>
+        <div class="sub">${S.recurring.length} farklı kontrol başlığında</div>
+      </div>
+      <div class="kpi">
+        <div class="mu">Henüz Bakılmayan</div>
+        <b>${S.ckWait}</b> <span class="mu">kontrol</span>
+        <div class="sub">Tamam + Eksik dışı kalan</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exec-two">
+    <div class="card">
+      <h2>📐 Proje Geneli Toplam İmalatlar</h2>
+      ${S.ST.length?S.ST.map(({name,unit,r})=>{
+        const p=r.t?r.d/r.t*100:0,rem=Math.max(0,r.t-r.d);
+        return `<div class="st-row">
+          <div class="row" style="justify-content:space-between">
+            <b>${E(name)}</b>
+            <span><b class="${p>=100?'ok':''}">%${Math.round(p)}</b> <span class="mu">(${r.ok}/${r.ok+r.go+r.rdy+r.wait} TM tam)</span></span>
+          </div>
+          <div class="bar ${p>=100?'ok':''}"><i style="width:${p}%"></i></div>
+          <div class="row" style="justify-content:space-between;font-size:12px">
+            <span>Yapılan: <b>${N(r.d)}</b> / ${N(r.t)} ${E(unit)}</span>
+            <span class="mu">Kalan: <b>${N(rem)}</b> ${E(unit)}</span>
+          </div>
+        </div>`;
+      }).join(''):'<div class="mu">Henüz aktif imalat kalemi girilmemiş.</div>'}
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <h2 style="margin:0;flex:1">⚡ İstasyon Bazında Darboğaz Radarı</h2>
+        <span class="mu" style="font-size:11px"><span class="ok">■ Tamam</span> · <span class="bad">■ Eksik</span> · ■ Bekliyor</span>
+      </div>
+      ${S.grpStats.length?S.grpStats.map(x=>`<div class="st-row">
+        <div class="row" style="justify-content:space-between">
+          <span>${x.g.ico} <b>${E(x.g.short)}</b></span>
+          <span class="nw"><b class="ok">%${Math.round(x.pct)}</b> <span class="mu">(${x.ok}/${x.tot})</span>${x.iss?` <span class="chip bad" style="padding:1px 6px;font-size:11px">⚠${x.iss}</span>`:''}</span>
+        </div>
+        <div class="sbar"><i class="s-ok" style="width:${x.pct}%"></i><i class="s-bad" style="width:${x.issPct}%"></i></div>
+        <div class="mu" style="font-size:11px">Tamam: ${x.ok} · Eksik: ${x.iss} · Bekleyen: ${x.wait}</div>
+      </div>`).join(''):'<div class="mu">Henüz kontrol istasyonu tanımlı değil.</div>'}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <h2 style="margin:0;flex:1">🏆 Trafo Merkezleri Hazırlık Durumu (${D.centers.length} TM)</h2>
+      <button class="xs pill ${execSort==='kabul'?'on':''}" data-a="esort" data-v="kabul">Kabul % Sırala</button>
+      <button class="xs pill ${execSort==='imalat'?'on':''}" data-a="esort" data-v="imalat">İmalat % Sırala</button>
+      <button class="xs pill ${execSort==='idx'?'on':''}" data-a="esort" data-v="idx">TM Sırası</button>
+    </div>
+    <div class="tm-rank">
+      ${sortedTms.map(({c,imPct,cs,meta})=>`<div class="tm-rcard ${cs.pct>=80?'rdy':''}" data-a="sel" data-v="${c.id}">
+        <div class="row" style="justify-content:space-between">
+          <b>${E(c.n)}</b>
+          <span>${cs.issue?`<span class="chip bad" style="padding:1px 6px;font-size:10.5px">⚠${cs.issue}</span> `:''}<b class="${cs.pct>=100?'ok':''}">%${Math.round(cs.pct)}</b></span>
+        </div>
+        ${meta.kva?`<div class="mu" style="font-size:11px">${E(meta.kva)}</div>`:''}
+        <div class="sbar" style="height:6px;margin:5px 0"><i class="s-ok" style="width:${cs.pct}%"></i><i class="s-bad" style="width:${cs.total?(cs.issue/cs.total*100):0}%"></i></div>
+        <div class="row" style="justify-content:space-between;font-size:11.5px;color:var(--mu)">
+          <span>İmalat: <b style="color:var(--tx)">%${Math.round(imPct)}</b></span>
+          <span>Kabul: <b>${cs.ok}/${cs.total}</b></span>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>
+
+  ${S.recurring.length?`<div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <h2 style="margin:0;flex:1">🔥 Saha Genelinde En Çok Tekrar Eden Eksikler (İlk ${Math.min(10,S.recurring.length)} / ${S.recurring.length} başlık)</h2>
+      <span class="mu" style="font-size:11.5px">Trafoya tıkla → o merkezin eksikleri açılır</span>
+    </div>
+    ${S.recurring.slice(0,10).map(x=>`<div class="chr-row">
+      <div class="row" style="justify-content:space-between;margin-bottom:4px">
+        <span>${x.grp?x.grp.ico+' ':''}<b>${E(x.k.t)}</b></span>
+        <span class="chip bad">${x.tms.length} TM'de eksik</span>
+      </div>
+      <div class="row" style="gap:4px">
+        ${x.tms.map(t=>`<button class="xs" data-a="jump" data-v="${t.id}" title="${E(t.note||'Eksiklere git')}">${E(t.n)}</button>`).join('')}
+      </div>
+    </div>`).join('')}
+  </div>`:''}
+
+  <div class="card">
+    <div class="row" style="margin-bottom:10px;gap:8px">
+      <div style="flex:1;min-width:220px">
+        <h2 style="margin:0">👷 İş Gücü, Ekip & İş Makinesi İhtiyaç Planı</h2>
+        <div class="sub">Kontrol maddelerindeki <b>⏱ Kaynak</b> (kişi, saat, iş makinesi) verilerinden otomatik hesaplanır.</div>
+      </div>
+      <button class="xs pill ${resScope==='issue'?'on':''}" data-a="rscope" data-v="issue">⚠ Sadece Eksikler</button>
+      <button class="xs pill ${resScope==='open'?'on':''}" data-a="rscope" data-v="open">⏳ Tüm Tamamlanmayanlar</button>
+      <div class="row" style="gap:4px">
+        <span class="mu" style="font-size:11.5px">Mesai:</span>
+        <input type="number" min="1" max="24" data-b="shiftHours" value="${RP.shift}" style="width:52px;padding:3px 5px;font-size:12px;text-align:center" title="Günlük çalışma saati">
+        <span class="mu" style="font-size:11.5px">s/gün</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+        <div class="row" style="gap:4px">
+          <span class="mu" style="font-size:11.5px">Hedef Süre:</span>
+          <input type="number" min="1" max="365" data-b="targetDays" value="${RP.tDays}" style="width:56px;padding:3px 5px;font-size:12px;text-align:center" title="İşin bitmesi hedeflenen iş günü">
+          <span class="mu" style="font-size:11.5px">gün</span>
+        </div>
+        <button class="xs off-pill ${WO.hasData?'':'idle'}" data-a="tab" data-v="w" title="Hava durumu ve tatil detayını görmek için tıkla (${WO.hasData?E(D.weather.resolvedName)+' · ':''}${WO.sundayOff} Pazar + ${WO.hasData?WO.weatherOff:WO.manWOff} hava → Bitiş: ${WO.estEndDate})">
+          ${WO.totalOff>0?`🌦 +${WO.totalOff} ilave off gün`:'🌦 +Off gün hesapla'}
+        </button>
+      </div>
+    </div>
+
+    <div class="phase-box">
+      <div class="phase-row" style="margin-bottom:7px">
+        <span style="font-size:12px;font-weight:700">🎯 Etap / Öncelikli Trafo Seçimi:</span>
+        <button class="xs pill ${!RP.isFiltered?'on':''}" data-a="rph_all">🌐 Tümü (${RP.activeRows.length} Kalan TM)</button>
+        ${RP.activeRows.length>5?`<button class="xs pill" data-a="rph_first" data-v="5">⚡ İlk 5 TM</button>`:''}
+        ${RP.activeRows.length>10?`<button class="xs pill" data-a="rph_first" data-v="10">⚡ İlk 10 TM</button>`:''}
+        ${RP.activeRows.length>5?`<button class="xs pill" data-a="rph_ready" data-v="5" title="Bitenler hariç, en az kalan işçiliği olan (en çabuk bitecek) 5 trafoyu seç">🔥 En Hazır 5 TM</button>`:''}
+        ${(D.phases||[]).map(p=>`<span class="ph-chip ${activePhaseId===p.id?'on':''}" data-a="rph_load" data-v="${p.id}">📌 ${E(p.n)} (${p.cids.length})<button class="ph-x" data-a="rph_del" data-v="${p.id}" title="Etapı sil">✕</button></span>`).join('')}
+        <span class="sp"></span>
+        ${RP.doneCenters.length?`<span class="chip ok" style="font-size:11px;padding:1px 7px" title="Kalan işi olmayanlar hariç tutuldu: ${E(RP.doneCenters.map(c=>c.n).join(', '))}">✓ ${RP.doneCenters.length} biten TM hariç</span>`:''}
+        ${RP.isFiltered?`<button class="xs p" data-a="rph_save_open">${openPhaseSave?'✕ Kapat':'💾 Seçimi Etap Kaydet'}</button>`:''}
+      </div>
+      ${openPhaseSave&&RP.isFiltered?`<div class="phase-row" style="margin-bottom:7px;padding:6px 8px;border:1px dashed var(--ac);border-radius:8px;background:var(--card)">
+        <input id="ph_name" placeholder="Etap adı (örn: Etap 1 - İlk 5 TM)" style="flex:1;min-width:180px;padding:4px 8px;font-size:12px">
+        <button class="xs p" data-a="rph_save_do">✔ Etap Olarak Kaydet (${RP.selCount} TM)</button>
+      </div>`:''}
+      <div class="phase-row">
+        ${RP.activeRows.length?RP.activeRows.map(r=>{
+          const c=r.c,on=RP.isFiltered&&RP.selIds.includes(c.id);
+          return `<button class="tm-pick ${on?'on':(!RP.isFiltered?'all-on':'')}" data-a="rph_tm" data-v="${c.id}" title="${E(c.n)}: ${N(r.md)} adam-gün kalan iş">${on?'✓ ':''}${E(c.n)}</button>`;
+        }).join(''):'<span class="ok" style="font-size:12px;font-weight:600">🎉 Bu kapsamda kalan işi olan trafo kalmadı!</span>'}
+      </div>
+    </div>
+
+    <div class="grid" style="margin-bottom:10px">
+      <div class="kpi"><div class="mu">İş Gücü (${E(RP.scopeLabel)})</div><b>${N(RP.totMD)}</b> <span class="mu">adam-gün</span><div class="sub">İmalat: ${N(RP.totImMD)} · Kabul: ${N(RP.totChkMD)} a-g${RP.isFiltered?` · <span style="color:var(--tx)">Tüm saha: ${N(RP.allTotMD)} a-g</span>`:''}</div></div>
+      <div class="kpi"><div class="mu">${RP.tDays} Günde Bitirmek İçin</div><b class="ok">${RP.reqTotalP}</b> <span class="mu">kişi</span><div class="sub">Yaklaşık ${RP.reqTeams} ekip (4'er kişilik)</div></div>
+      <div class="kpi"><div class="mu">Toplam İş Makinesi</div><b class="warn">${N(RP.totMachD)}</b> <span class="mu">makine-gün</span><div class="sub">${N(RP.totMachH)} saat (${RP.shift}s = 1 gün)${RP.totReqMach?` · <b>${RP.totReqMach} makine</b>`:''}</div></div>
+      <div class="kpi"><div class="mu">Kaynak Girilen Kabul</div><b>${RP.ratedItems}</b> <span class="mu">/ ${RP.totItems} madde</span><div class="sub">+ kalan imalat normları dahil</div></div>
+    </div>
+
+    ${RP.machList.length?`<div style="margin-bottom:10px"><span class="mu" style="font-size:12px;font-weight:600">🚜 Makine İhtiyacı (${RP.tDays} gün · ${RP.shift}s=1g):</span> ${RP.machList.map(m=>`<span class="chip warn">${E(m.name)}: <b>${N(m.days)} gün</b> (${N(m.hrs)}s) → <b>${m.reqCount} adet</b></span>`).join('')}</div>`:''}
+
+    <div class="scroll"><table>
+      <thead><tr>
+        <th class="l">Merkez</th><th>İmalat (a-g)</th><th>Kabul (a-g)</th><th>Toplam (a-g)</th><th>Gerekli Kişi<br>(${RP.tDays} günde)</th><th>Min. Ekip</th><th class="l">Gerekli İş Makineleri (${RP.shift}s = 1 gün)</th>
+      </tr></thead>
+      <tbody>
+        ${RP.rows.filter(r=>r.openCnt>0||r.mh>0||r.mchH>0).map(r=>{
+          const mStr=Object.entries(r.mMap).map(([mn,h])=>`${E(mn)}: <b>${N(h/RP.shift)}g</b> <span class="mu">(${N(h)}s)</span>`).join(' · ')||'<span class="mu">–</span>';
+          return `<tr data-a="sel" data-v="${r.c.id}" style="cursor:pointer">
+            <td class="l nw"><b>${E(r.c.n)}</b></td>
+            <td>${r.imMD?N(r.imMD):'–'}</td>
+            <td>${r.chkMD?N(r.chkMD):'–'}</td>
+            <td><b class="${r.md?'warn':''}">${r.md?N(r.md):'–'}</b></td>
+            <td><b class="${r.reqP?'ok':''}">${r.reqP?r.reqP+' kişi':'–'}</b></td>
+            <td class="mu">${r.maxCrew?r.maxCrew+' kişi':'–'}</td>
+            <td class="l">${mStr}</td>
+          </tr>`;
+        }).join('')||'<tr><td colspan="7" class="mu" style="padding:14px">Bu kapsamda açık iş bulunmuyor.</td></tr>'}
+        ${RP.totMH>0||RP.totMachH>0?`<tr style="background:var(--ac2);font-weight:700">
+          <td class="l">${RP.isFiltered?E(RP.scopeLabel.toUpperCase())+' TOPLAM':'GENEL TOPLAM'}</td>
+          <td>${N(RP.totImMD)} a-g</td>
+          <td>${N(RP.totChkMD)} a-g</td>
+          <td>${N(RP.totMD)} a-g</td>
+          <td class="ok">${RP.reqTotalP} kişi (${RP.reqTeams} ekip)</td>
+          <td>–</td>
+          <td class="l">${RP.machList.map(m=>`${E(m.name)}: ${N(m.days)}g (${m.reqCount} adet)`).join(' · ')||'–'}</td>
+        </tr>`:''}
+      </tbody>
+    </table></div>
+    ${RP.totMH===0&&RP.totMachH===0?'<p class="mu" style="margin:8px 0 0">💡 İpucu: İmalat kartlarındaki <b>⏱</b> veya kontrol maddelerindeki <b>⏱ Kaynak</b> butonundan "kaç kişi × kaç saatte kaç adet" normunu gir — tüm TM\'lerdeki kalan adetlere göre adam-gün ve makine ihtiyacı otomatik hesaplanır.</p>':''}
+  </div>`;
+}
+
+/* === MERKEZLER: TOPOLOJİ STÜDYOSU + MATRİS === */
+function ringSvg(pct,ico){
+  const r=15.5,C=2*Math.PI*r,off=C*(1-Math.max(0,Math.min(100,pct))/100);
+  return `<div class="t-ring"><svg viewBox="0 0 38 38"><circle class="bg" cx="19" cy="19" r="${r}"/><circle class="fg" cx="19" cy="19" r="${r}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg><div class="ico">${ico}</div></div>`;
+}
+
+function renderImalatSection(c){
+  const ch=CH[c.id]||[];
+  const inactive=D.stages.filter(s=>(+c.q[s.id]||0)<=0 && (!s.onlyCid||s.onlyCid===c.id));
+
+  const cardsHtml=ch.map(o=>{
+    const s=o.s,nm=stName(c,s),un=stUnit(c,s),isDone=o.p>=100;
+    const sn=getStNorm(s),hasN=sn.p>0&&sn.h>0&&sn.q>0;
+    const isNO=openImNorm===s.id;
+    return `<div class="im-card ${isDone?'done':''}">
+      <div class="im-chd">
+        <input class="im-name" data-b="covn.${c.id}.${s.id}" value="${E(nm)}" title="İmalat adını düzenle (sadece ${E(c.n)})">
+        <button class="xs res-btn ${hasN?'has-res':''} ${isNO?'on-res':''}" style="margin:0;padding:1px 5px" data-a="im_norm" data-v="${s.id}" title="Verim / Adam-Saat & Makine normu gir">${hasN?`⏱ ${sn.p}k/${sn.q}`:'⏱'}</button>
+        <button class="xs d" style="padding:1px 5px" data-a="im_rm" data-c="${c.id}" data-s="${s.id}" title="Bu merkezden kaldır">✕</button>
+      </div>
+      <div class="im-nums">
+        <input class="done-in" type="number" min="0" data-b="cdone.${c.id}.${s.id}" value="${o.d}" title="Yapılan miktar">
+        <span class="mu" style="font-weight:700">/</span>
+        <input type="number" min="0" data-b="cq.${c.id}.${s.id}" value="${o.t}" title="${E(c.n)} hedef adet/miktar">
+        <input class="unit-in" data-b="covu.${c.id}.${s.id}" value="${E(un)}" title="Birim">
+      </div>
+      <div class="im-sub"><span>yapılan / hedef</span><b>%${Math.round(o.p)}</b></div>
+      <div class="bar ${isDone?'ok':''}" style="margin:0"><i style="width:${o.p}%"></i></div>
+    </div>`;
+  }).join('');
+
+  const ns=openImNorm?F(D.stages,openImNorm):null;
+  let normBox='';
+  if(ns){
+    const sn=getStNorm(ns),er=evalStageRes(c,ns),un=stUnit(c,ns);
+    let totRem=0;D.centers.forEach(x=>{totRem+=Math.max(0,(+x.q[ns.id]||0)-(DN[x.id+'|'+ns.id]||0))});
+    const shift=Math.max(1,+D.shiftHours||8);
+    const totMD=(sn.q>0&&sn.p>0&&sn.h>0)?((totRem/sn.q)*sn.p*sn.h/shift):0;
+    const totMachH=(sn.q>0&&(sn.mh>0||sn.m))?((totRem/sn.q)*(sn.mh||sn.h)):0;
+    normBox=`<div class="im-norm-box">
+      <div class="row" style="margin-bottom:6px">
+        <b style="font-size:12.5px">⏱ ${E(stName(c,ns))} — Üretim & Makine Verim Normu <span class="mu">(tüm TM'lerdeki kalan adetlere otomatik orantılanır)</span></b>
+        <span class="sp"></span>
+        <button class="xs" data-a="im_norm" data-v="">✕ Kapat</button>
+      </div>
+      <div class="tl-res-grid" style="grid-template-columns:80px 80px 100px 1.2fr 88px">
+        <div><label>Kişi Sayısı</label><input type="number" min="0" data-b="stnorm.${ns.id}.p" value="${sn.p||''}" placeholder="örn: 4"></div>
+        <div><label>Süre (Saat)</label><input type="number" min="0" step="0.5" data-b="stnorm.${ns.id}.h" value="${sn.h||''}" placeholder="örn: 8"></div>
+        <div><label>Yapılan (${E(un)})</label><input type="number" min="0" step="0.5" data-b="stnorm.${ns.id}.q" value="${sn.q||''}" placeholder="örn: 100"></div>
+        <div><label>Gerekli İş Makinesi</label><input list="mach-list" data-b="stnorm.${ns.id}.m" value="${E(sn.m)}" placeholder="Çakım Mak., Manitu, Vinç..."></div>
+        <div><label>Makine (Saat)</label><input type="number" min="0" step="0.5" data-b="stnorm.${ns.id}.mh" value="${sn.mh||''}" placeholder="örn: 4"></div>
+      </div>
+      <div class="row" style="font-size:11.5px;color:var(--mu)">
+        <span>${E(c.n)} kalan: <b>${N(er.rem)} ${E(un)}</b>${er.md>0?` → <b>${N(er.md)} adam-gün</b>${er.machH>0?` · 🚜 ${E(sn.m||'Makine')}: <b>${N(er.machH)}s</b>`:''}`:''} &nbsp;|&nbsp; Tüm saha kalan: <b>${N(totRem)} ${E(un)}</b>${totMD>0?` → <b class="warn">${N(totMD)} adam-gün</b>${totMachH>0?` · 🚜 <b>${N(totMachH)}s</b>`:''}`:''}</span>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="im-box">
+    <div class="row" style="margin-bottom:${imOpen?'7px':'0'}">
+      <h3 style="font-size:13px;flex:1">📐 ${E(c.n)} İmalat Kalemleri <span class="mu">(${ch.length} aktif · adı, yapılan, hedef ve birimi doğrudan düzenle)</span></h3>
+      ${inactive.length?`<button class="xs" data-a="toggle_pool">${poolOpen?'▾ Gizle':`+ Pasif Kalemler (${inactive.length})`}</button>`:''}
+      <button class="xs" data-a="im_copyall" data-c="${c.id}" title="Bu merkezin imalat listesini tüm TM'lere kopyala">Tüm TM'lere Kopyala</button>
+      <button class="xs" data-a="toggle_im">${imOpen?'▾ Daralt':'▸ Aç'}</button>
+    </div>
+
+    ${imOpen?`
+      <div class="im-add">
+        <input id="tms_n" placeholder="+ Yeni imalat adı (örn: 2x13 Masa, Kamera Direği, Kablo Tavası...)" style="flex:2;min-width:190px">
+        <input id="tms_d" type="number" min="0" placeholder="Yapılan" style="width:74px;flex:0 0 74px">
+        <input id="tms_q" type="number" min="1" placeholder="Hedef" value="1" style="width:74px;flex:0 0 74px">
+        <input id="tms_u" placeholder="Birim" value="adet" style="width:62px;flex:0 0 62px">
+        <button class="sm p" data-a="add_tm_stage" data-c="${c.id}">+ İmalat Ekle</button>
+      </div>
+
+      ${ch.length?`<div class="im-grid">${cardsHtml}</div>`:'<div class="mu" style="padding:8px;text-align:center">Bu trafo merkezinde henüz imalat kalemi yok. Yukarıdan hemen yeni imalat ekleyebilirsin.</div>'}
+      ${normBox}
+
+      ${poolOpen&&inactive.length?`<div class="im-pool">
+        <span class="mu" style="font-size:11.5px;font-weight:600">Tek tıkla geri ekle:</span>
+        ${inactive.map(s=>`<button class="xs" data-a="st_toggle" data-c="${c.id}" data-s="${s.id}">+ ${E(stName(c,s))} (${E(stUnit(c,s))})</button>`).join('')}
+      </div>`:''}
+    `:''}
+  </div>`;
+}
+
+function renderTopology(c){
+  const cs=chkStats(c.id);
+  const ch=CH[c.id]||[],av=ch.length?ch.reduce((a,o)=>a+o.p,0)/ch.length:0;
+  const meta=D.meta[c.id]||{kva:'',note:''};
+  const mMasa=findStageFull(c,'masa');
+  const mPanel=findStageFull(c,'panel');
+  const mInv=findStageFull(c,'nverter');
+
+  const flowHtml=D.groups.map((g,idx)=>{
+    const gs=chkStats(c.id,g.id);
+    const stCls=gs.issue?'st-bad':(gs.total>0&&gs.ok===gs.total)?'st-ok':gs.ok>0?'st-go':'';
+    const isSel=D.selGrp===g.id;
+    let qBadge='';
+    if(g.id==='g1'&&mMasa&&mPanel&&(mMasa.t>0||mPanel.t>0))qBadge=`${N(mMasa.d)}/${N(mMasa.t)} masa`;
+    else if(g.id==='g2'&&mInv&&mInv.t>0)qBadge=`${N(mInv.d)}/${N(mInv.t)} inv`;
+    else{
+      const gst=groupStages(c.id,g);
+      if(gst.length)qBadge=`${N(gst[0].d)}/${N(gst[0].t)} ${stUnit(c,gst[0].s)}`;
+      else qBadge=`${gs.ok}/${gs.total}`;
+    }
+    const wireCls=(gs.total>0&&gs.ok===gs.total)?'on':gs.ok>0?'go':'';
+    return `<div class="t-node ${stCls} ${isSel?'sel':''}" data-a="selgrp" data-v="${g.id}" title="Tıkla: sadece bu istasyonu filtrele">
+      ${topoEdit?`<div class="t-edit-bar">
+        <button class="xs" data-a="grp_mv" data-v="${g.id}" data-d="-1" title="Sola taşı" ${idx===0?'disabled':''}>◀</button>
+        <button class="xs" data-a="grp_mv" data-v="${g.id}" data-d="1" title="Sağa taşı" ${idx===D.groups.length-1?'disabled':''}>▶</button>
+        <button class="xs d" data-a="grp_del" data-v="${g.id}" title="Kutucuğu sil">✕</button>
+      </div>`:''}
+      ${ringSvg(gs.pct,g.ico)}
+      <div class="t-ttl">${E(g.short)}</div>
+      <div class="t-stat"><b>%${Math.round(gs.pct)}</b> · ${gs.ok}/${gs.total}${gs.issue?` <span class="bad">⚠${gs.issue}</span>`:''}</div>
+      <div class="t-qbadge">${E(qBadge)}</div>
+    </div>${idx<D.groups.length-1?`<div class="t-conn"><div class="t-wire ${wireCls}"></div><div class="t-wlbl">${E(g.wire||'')}</div></div>`:''}`;
+  }).join('');
+
+  const activeG=D.selGrp?F(D.groups,D.selGrp):null;
+
+  const editPanel=topoEdit?`<div class="t-edit-panel">
+    <div class="row">
+      <h3 style="font-size:12.5px;flex:1">⚙ Topoloji Kutucuklarını Özelleştir <span class="mu">(her sektör/proje için ad, ikon, hat yazısı ve sırayı özgürce değiştir)</span></h3>
+      <button class="xs p" data-a="grp_add">+ Yeni Kutucuk Ekle</button>
+      <button class="xs" data-a="toggle_topo_edit">✓ Bitti</button>
+    </div>
+    <div class="t-edit-grid">
+      ${D.groups.map((g,i)=>`<div class="t-ecard">
+        <div class="row" style="gap:4px">
+          <select data-b="groups.${g.id}.ico" style="width:52px;padding:3px;font-size:14px">${ICONS.concat(ICONS.includes(g.ico)?[]:[g.ico]).map(ic=>`<option value="${E(ic)}" ${ic===g.ico?'selected':''}>${ic}</option>`).join('')}</select>
+          <input data-b="groups.${g.id}.short" value="${E(g.short)}" placeholder="Kutucuk adı" style="flex:1;font-weight:700">
+          <button class="xs" data-a="grp_mv" data-v="${g.id}" data-d="-1" ${i===0?'disabled':''}>◀</button>
+          <button class="xs" data-a="grp_mv" data-v="${g.id}" data-d="1" ${i===D.groups.length-1?'disabled':''}>▶</button>
+          <button class="xs d" data-a="grp_del" data-v="${g.id}">✕</button>
+        </div>
+        <input data-b="groups.${g.id}.t" value="${E(g.t)}" placeholder="Zaman çizgisi uzun başlığı">
+        <input data-b="groups.${g.id}.wire" value="${E(g.wire||'')}" placeholder="Bağlantı oku yazısı (opsiyonel)">
+      </div>`).join('')}
+    </div>
+  </div>`:'';
+
+  return `<div class="topo-wrap">
+    <div class="row" style="margin-bottom:8px;gap:6px">
+      <input data-b="centers.${c.id}.n" value="${E(c.n)}" style="max-width:110px;font-weight:700;font-size:14.5px">
+      <input data-b="meta.${c.id}.kva" value="${E(meta.kva)}" placeholder="Güç / Bölge" style="max-width:140px;font-size:12.5px">
+      <input data-b="meta.${c.id}.note" value="${E(meta.note)}" placeholder="Bölge notu..." style="flex:1;min-width:120px;font-size:12.5px">
+      <button class="p sm" data-a="print" data-v="${c.id}">🖨 Çıktı Al</button>
+      <button class="sm" data-a="togglelib">${D.libOpen?'▶ Havuzu Gizle':'◀ Kontrol Seç'}</button>
+      <button class="sm" data-a="dup" data-v="${c.id}" title="Bu merkezi çoğalt">⧉</button>
+      <button class="sm d" data-a="del" data-v="${c.id}" title="Bu merkezi sil">Sil</button>
+    </div>
+
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:6px">
+      <div class="kpi">
+        <div class="row" style="justify-content:space-between"><span class="mu" style="font-weight:600">📐 İmalat İlerleme</span><b>%${Math.round(av)}</b></div>
+        <div class="bar"><i style="width:${av}%"></i></div>
+        <div class="sub">${ch.length} aktif imalat kalemi</div>
+      </div>
+      <div class="kpi">
+        <div class="row" style="justify-content:space-between"><span class="mu" style="font-weight:600">✅ Kabul Hazırlığı</span><b class="ok">%${Math.round(cs.pct)}</b></div>
+        <div class="bar ok"><i style="width:${cs.pct}%"></i></div>
+        <div class="sub">${cs.ok}/${cs.total} kontrol tamam${cs.issue?` · <span class="bad">⚠ ${cs.issue} eksik</span>`:''}</div>
+      </div>
+    </div>
+
+    ${renderImalatSection(c)}
+
+    <div class="row" style="margin-bottom:2px;gap:5px">
+      <h3 style="font-size:12.5px;color:var(--mu)">⚡ Topoloji & Kontrol Akışı ${activeG?`— Odak: <b style="color:var(--tx)">${E(activeG.t)}</b>`:'— Tüm Kutucuklar'}</h3>
+      <span class="sp"></span>
+      ${activeG?`<button class="xs pill on" data-a="selgrp" data-v="">✕ Tümünü Göster</button>`:''}
+      <button class="xs" data-a="grp_add" title="Akışa yeni kontrol kutucuğu ekle">+ Yeni Kutucuk</button>
+      <button class="xs ${topoEdit?'p':''}" data-a="toggle_topo_edit">${topoEdit?'✓ Düzenlemeyi Bitir':'⚙ Kutucukları Düzenle'}</button>
+    </div>
+    <div class="topo-flow">${flowHtml}</div>
+    ${editPanel}
+  </div>`;
+}
+
+function renderTimeline(c){
+  const cs=chkStats(c.id);
+  const f=D.cfilter||'all';
+  const filters=[
+    ['all',`Tümü (${cs.total})`],
+    ['open',`⏳ Kalan (${cs.left})`],
+    ['issue',`⚠ Eksik (${cs.issue})`],
+    ['done',`✓ Tamam (${cs.ok})`]
+  ];
+  const groupsToShow=D.selGrp?D.groups.filter(g=>g.id===D.selGrp):D.groups;
+
+  const bodyHtml=groupsToShow.map(g=>{
+    const items=getTmDefs(c.id,g.id);
+    if(!items.length && !D.selGrp && quickAddGrp!==g.id)return '';
+    const gs=chkStats(c.id,g.id);
+    const vis=items.filter(x=>{
+      const st=getChk(c.id,x.id).s;
+      if(f==='open')return st!=='ok';
+      if(f==='issue')return st==='issue';
+      if(f==='done')return st==='ok';
+      return true;
+    });
+    if(!vis.length && f!=='all' && quickAddGrp!==g.id)return '';
+    const allDone=gs.total>0&&gs.ok===gs.total;
+    const allIss=gs.total>0&&gs.issue===gs.total;
+
+    return `<div class="tl-grp">
+      <div class="tl-ghd">
+        <span>${g.ico}</span>
+        <h3>${E(g.t)}</h3>
+        <span class="mu nw"><b>${gs.ok}/${gs.total}</b> (%${Math.round(gs.pct)})</span>
+        <button class="xs p" data-a="qadd_open" data-v="${g.id}" title="Bu gruba yeni kontrol maddesi ekle">+ Kontrol</button>
+        ${gs.total?`<button class="xs" data-a="chkgrp" data-c="${c.id}" data-g="${g.id}">${allDone?'↺ Sıfırla':'✓ Grubu Tamamla'}</button><button class="xs d" data-a="chkgrp_iss" data-c="${c.id}" data-g="${g.id}">${allIss?'↺ Reddi Kaldır':'⚠ Grubu Reddet'}</button>`:''}
+      </div>
+      ${quickAddGrp===g.id?`<div class="tl-qadd">
+        <input id="qadd_in" placeholder="+ '${E(g.short)}' grubuna yeni kontrol maddesi yaz..." autofocus>
+        <button class="xs p" data-a="qadd_save" data-c="${c.id}" data-g="${g.id}">Ekle</button>
+        <button class="xs" data-a="qadd_open" data-v="">✕</button>
+      </div>`:''}
+      ${vis.length?`<div class="tl-spine">
+        ${vis.map(x=>{
+          const v=getChk(c.id,x.id);
+          const cls=v.s==='ok'?'is-ok':v.s==='issue'?'is-issue':'';
+          const dotIco=v.s==='ok'?'✓':v.s==='issue'?'!':'';
+          const nk=c.id+'|'+x.id;
+          const showNote=openNotes[nk]||v.s==='issue'||!!v.n;
+          const isSync=openSyncKey===nk;
+          const isRes=openResKey===nk;
+          const er=evalItemRes(c.id,x.id);
+          const res=er;
+          const hasRes=res.p>0||res.h>0||!!res.m||res.mh>0;
+          const resLbl=hasRes?(res.link&&res.q>0?`⏱ ${N(er.md)}a-g${res.m?'·🚜':''}`:`⏱ ${res.p||0}k·${res.h||0}s${res.m?'·🚜':''}`):'⏱ Kaynak';
+          const resMH=er.mh,resMD=er.md;
+          const actSt=activeStages();
+          const others=isSync?D.centers.filter(oc=>oc.id!==c.id):[];
+          const srcLbl=v.s==='ok'?'<span class="ok"><b>✔ Tamam</b></span>':v.s==='issue'?'<span class="bad"><b>⚠ Eksik</b></span>':'<span class="mu"><b>⬜ Bekliyor (Temizle)</b></span>';
+          const resSummary=hasRes?`⏱ ${res.link&&res.q>0?`${N(er.baseQty)} ${E(er.baseUnit)} ÷ ${res.q} (×${N(er.mult)}) → `:''}<b>${N(resMH)} adam-saat</b> (${N(resMD)} adam-gün)${er.machH>0?` · 🚜 ${E(res.m||'Makine')}: <b>${N(er.machH)}s</b>`:''}${res.isDef?' <i class="mu">[standart]</i>':''}`:'';
+          return `<div class="tl-item ${cls}">
+            <div class="tl-dot" data-a="chk" data-c="${c.id}" data-k="${x.id}" title="Tamam / Bekliyor">${dotIco}</div>
+            <div class="tl-top">
+              <div class="tl-txt" data-a="chk" data-c="${c.id}" data-k="${x.id}">${E(x.t)}</div>
+              <div class="tl-acts">
+                <button class="res-btn ${hasRes?'has-res':''} ${isRes?'on-res':''}" data-a="res_open" data-c="${c.id}" data-k="${x.id}" title="Kişi, saat, adet orantısı ve iş makinesi gir">${resLbl}</button>
+                <button class="sync-btn ${isSync?'on-sync':''}" data-a="sync_open" data-c="${c.id}" data-k="${x.id}" title="Bu maddenin durumunu ve notunu diğer trafolara tek tıkla işle">⇄ TM</button>
+                <button class="${v.s==='ok'?'on-ok':''}" data-a="chk" data-c="${c.id}" data-k="${x.id}" title="Tamamlandı">✓</button>
+                <button class="${v.s==='issue'?'on-issue':''}" data-a="chkiss" data-c="${c.id}" data-k="${x.id}" title="Kabul eksiği / ret">⚠</button>
+                <button class="${v.n||openNotes[nk]?'on-note':''}" data-a="chknote" data-c="${c.id}" data-k="${x.id}" title="Ölçüm / not">💬</button>
+                <button class="d" data-a="tmi_del" data-c="${c.id}" data-k="${x.id}" title="Bu merkezden çıkar (sağ havuza döner)">✕</button>
+              </div>
+            </div>
+            ${v.d||resSummary?`<div class="tl-meta">${v.d?`<span>${v.s==='ok'?'✔ Onay tarihi:':'⚠ Eksik tarihi:'} <b>${E(v.d)}</b></span>`:''}${resSummary?`<span>${resSummary}</span>`:''}</div>`:''}
+            ${showNote?`<div class="tl-note"><input data-b="ckn.${c.id}.${x.id}" value="${E(v.n)}" placeholder="${v.s==='issue'?'Kabul eksiği detayı...':'Test / ölçüm değeri (örn: Megger >500 MΩ, Topraklama 1.1 Ω)'}"></div>`:''}
+            ${isRes?`<div class="tl-res">
+              <div class="tl-res-grid">
+                <div><label>Orantı Bazı (Toplam Adet)</label><select data-b="res.${c.id}.${x.id}.link"><option value="">Sabit (TM başına 1 iş)</option>${actSt.map(s=>`<option value="${s.id}" ${res.link===s.id?'selected':''}>📐 ${E(stName(c,s))} (${N(+c.q[s.id]||0)} ${E(stUnit(c,s))})</option>`).join('')}</select></div>
+                <div><label>Kişi</label><input type="number" min="0" data-b="res.${c.id}.${x.id}.p" value="${res.p||''}" placeholder="örn: 2"></div>
+                <div><label>Süre (s)</label><input type="number" min="0" step="0.5" data-b="res.${c.id}.${x.id}.h" value="${res.h||''}" placeholder="örn: 8"></div>
+                <div><label>${res.link?`Kaç ${E(er.baseUnit||'adet')}?`:'Kaç adet?'}</label><input type="number" min="0" step="0.5" data-b="res.${c.id}.${x.id}.q" value="${res.q||''}" placeholder="${res.link?'örn: 10':'sabit'}" ${res.link?'':'disabled'}></div>
+                <div><label>Gerekli İş Makinesi</label><input list="mach-list" data-b="res.${c.id}.${x.id}.m" value="${E(res.m)}" placeholder="Vinç, Manitu, Kepçe..."></div>
+                <div><label>Mak. (s)</label><input type="number" min="0" step="0.5" data-b="res.${c.id}.${x.id}.mh" value="${res.mh||''}" placeholder="örn: 4"></div>
+              </div>
+              <div class="row" style="gap:5px;font-size:11.5px">
+                <span class="mu">${res.link&&res.q>0?`${E(c.n)} (${N(er.baseQty)} ${E(er.baseUnit)}) ÷ ${res.q} = <b>×${N(er.mult)}</b> → <b>${N(resMH)} a-s (${N(resMD)} adam-gün)</b>${er.machH>0?` · 🚜 <b>${N(er.machH)}s</b>`:''}`:(resMH>0?`Sabit hesap: <b>${N(resMH)} adam-saat</b> (${N(resMD)} adam-gün)`:'Kişi, saat ve (orantılıysa) kaç adet yapıldığını gir.')} ${res.isDef?'<span class="chip" style="padding:1px 6px">Standart Norm</span>':(hasRes?'<span class="chip warn" style="padding:1px 6px">Bu TM\'ye Özel</span>':'')}</span>
+                <span class="sp"></span>
+                <button class="xs p" data-a="res_def" data-c="${c.id}" data-k="${x.id}" title="Bu normu tüm trafo merkezleri için varsayılan yap">⚡ Tüm TM'lere Standart Yap</button>
+                <button class="xs d" data-a="res_clr" data-c="${c.id}" data-k="${x.id}">↺ Sıfırla</button>
+                <button class="xs" data-a="res_open" data-c="${c.id}" data-k="${x.id}">✕</button>
+              </div>
+            </div>`:''}
+            ${isSync?`<div class="tl-sync">
+              <div class="tl-sync-hd">
+                <span>⇄ Tıkladığın trafolara ${srcLbl}${v.n?` + <i>"${E(v.n.slice(0,36))}${v.n.length>36?'…':''}"</i>`:''} işlenir:</span>
+                <span class="sp"></span>
+                <button class="xs p" data-a="sync_all" data-c="${c.id}" data-k="${x.id}">⚡ Tüm TM'lere İşle</button>
+                <button class="xs" data-a="sync_open" data-c="${c.id}" data-k="${x.id}">✕</button>
+              </div>
+              <div class="tl-sync-list">
+                ${others.length?others.map(oc=>{
+                  const ov=getChk(oc.id,x.id);
+                  const pCls=ov.s==='ok'?'st-ok':ov.s==='issue'?'st-iss':'';
+                  const pIco=ov.s==='ok'?'✓ ':ov.s==='issue'?'! ':'';
+                  return `<button class="tm-pill ${pCls}" data-a="sync_tm" data-c="${c.id}" data-t="${oc.id}" data-k="${x.id}" title="${E(oc.n)} için işle">${pIco}${E(oc.n)}</button>`;
+                }).join(''):'<span class="mu">Başka trafo merkezi yok.</span>'}
+              </div>
+            </div>`:''}
+          </div>`;
+        }).join('')}
+      </div>`:`<div class="mu" style="padding:8px 10px">Bu istasyonda seçili kontrol yok. Sağdaki <b>Kontrol Havuzu</b>ndan tek tıkla ekleyebilirsin.</div>`}
+    </div>`;
+  }).join('');
+
+  return `<div class="tl-wrap">
+    <div class="row" style="margin-bottom:10px">
+      <h2 style="margin:0">🕒 ${E(c.n)} · Kabul Zaman Çizgisi</h2>
+      <span class="sp"></span>
+      ${filters.map(([k,lbl])=>`<button class="xs pill ${f===k?'on':''}" data-a="cf" data-v="${k}">${lbl}</button>`).join('')}
+    </div>
+    ${bodyHtml||'<div class="mu" style="padding:14px;text-align:center">Bu merkezde henüz kontrol maddesi yok veya filtre boş. Sağ panelden kontrol ekleyebilirsin.</div>'}
+  </div>`;
+}
+
+function renderLibrary(c){
+  const activeSet=new Set(getTmIds(c.id));
+  const q=libSearch.trim().toLowerCase();
+  const defGrp=D.selGrp||(D.groups[0]&&D.groups[0].id)||'g1';
+
+  const groupsHtml=D.groups.map(g=>{
+    const items=D.checkDefs.filter(x=>x.g===g.id && (!q||x.t.toLowerCase().includes(q)));
+    if(!items.length)return '';
+    const notAdded=items.filter(x=>!activeSet.has(x.id));
+    return `<div class="lib-grp">
+      <div class="lib-ghd">
+        <span>${g.ico} ${E(g.short)} (${items.length-notAdded.length}/${items.length})</span>
+        ${notAdded.length?`<button class="xs" data-a="tmi_addgrp" data-c="${c.id}" data-g="${g.id}">+ Grubu Ekle (${notAdded.length})</button>`:'<span class="ok">✓ Tam</span>'}
+      </div>
+      ${items.map(x=>{
+        const isIn=activeSet.has(x.id);
+        return `<div class="lib-row ${isIn?'added':''}">
+          <div class="lt">${E(x.t)}</div>
+          ${isIn
+            ? `<button class="xs" data-a="tmi_del" data-c="${c.id}" data-k="${x.id}" title="Zaman çizgisinden çıkar">✓ Çıkar</button>`
+            : `<button class="xs p" data-a="tmi_add" data-c="${c.id}" data-k="${x.id}">+ Ekle</button>`}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+
+  return `<aside class="side-lib">
+    <div class="row" style="margin-bottom:4px">
+      <h3 style="flex:1">➕ Kontrol Seç & Ekle</h3>
+      <span class="mu">${activeSet.size}/${D.checkDefs.length}</span>
+    </div>
+    <div class="sub" style="margin-bottom:6px"><b>${E(c.n)}</b> zaman çizgisine kontrol ekle veya çıkar.</div>
+    <input id="lib_q" value="${E(libSearch)}" placeholder="🔍 Kontrol maddesi ara..." style="font-size:12px;padding:5px 8px">
+    <div class="row" style="margin-top:6px;gap:4px">
+      <button class="xs p" data-a="tmi_all" data-c="${c.id}">+ Hepsini Ekle</button>
+      <button class="xs" data-a="tmi_applyall" data-c="${c.id}" title="Bu merkezin madde listesini tüm merkezlere uygula">Tüm TM'lere Kopyala</button>
+      <button class="xs d" data-a="tmi_clear" data-c="${c.id}">Boşalt</button>
+    </div>
+
+    <div class="lib-addbox">
+      <div style="font-size:11.5px;font-weight:700;margin-bottom:4px">✨ Yeni Özel Kontrol Ekle</div>
+      <select id="new_kg">${D.groups.map(g=>`<option value="${g.id}" ${g.id===defGrp?'selected':''}>${g.ico} ${E(g.short)}</option>`).join('')}</select>
+      <div class="row" style="gap:4px">
+        <input id="new_kt" placeholder="Örn: Parafudr topraklama kontrolü" style="flex:1;margin:0">
+        <button class="xs p" data-a="tmi_custom" data-c="${c.id}">Ekle</button>
+      </div>
+    </div>
+
+    <div class="lib-scroll">${groupsHtml||'<div class="mu" style="padding:8px">Eşleşen kontrol maddesi yok.</div>'}</div>
+  </aside>`;
+}
+
+function renderSidebar(selId){
+  const q=tmSearch.trim().toLowerCase();
+  const list=D.centers.filter(c=>!q||c.n.toLowerCase().includes(q)||((D.meta[c.id]&&D.meta[c.id].kva)||'').toLowerCase().includes(q));
+  return `<aside class="side-tm">
+    <div class="row" style="margin-bottom:6px">
+      <h3 style="flex:1">⚡ Trafo Bölgeleri</h3>
+      <span class="mu">${D.centers.length}</span>
+    </div>
+    <input id="tm_q" value="${E(tmSearch)}" placeholder="🔍 TM ara (örn: TM-04)" style="font-size:12px;padding:5px 8px">
+    <div class="row" style="margin-top:6px;gap:4px">
+      <button class="xs p" style="flex:1" data-a="addc1">+ Yeni TM Ekle</button>
+      <button class="xs" data-a="mview" data-v="matrix" title="Tüm merkezleri tablo halinde gör">▦ Matris</button>
+    </div>
+    <div class="tm-list">
+      ${list.map(c=>{
+        const cs=chkStats(c.id);
+        const ch=CH[c.id]||[],av=ch.length?ch.reduce((a,o)=>a+o.p,0)/ch.length:0;
+        const meta=D.meta[c.id];
+        const dotCls=cs.issue?'bad':(cs.total>0&&cs.ok===cs.total)?'ok':(cs.ok>0||av>0)?'go':'';
+        return `<div class="tm-item ${selId===c.id?'on':''}" data-a="sel" data-v="${c.id}">
+          <div class="t-hd">
+            <span class="t-name"><span class="dot ${dotCls}"></span> ${E(c.n)}</span>
+            <span class="nw" style="font-size:11.5px;font-weight:700">${cs.issue?`<span class="bad">⚠${cs.issue}</span> `:''}%${Math.round(cs.pct)}</span>
+          </div>
+          <div class="bar ok" style="height:4px;margin:4px 0 3px"><i style="width:${cs.pct}%"></i></div>
+          <div class="t-sub">
+            <span>${meta&&meta.kva?E(meta.kva):`İmalat %${Math.round(av)}`}</span>
+            <span>✓ ${cs.ok}/${cs.total}</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </aside>`;
+}
+
+function renderMatrix(){
+  const cols=activeStages();
+  return `<div class="card">
+    <div class="row">
+      <h2 style="margin:0">▦ Tüm Trafo Merkezleri Matrisi</h2>
+      <span class="sp"></span>
+      <button class="sm p" data-a="mview" data-v="topo">⚡ Topoloji Görünümüne Dön</button>
+      <button class="sm" data-a="csv">📊 Excel (CSV) İndir</button>
+      <input type="number" id="nc" min="1" max="50" value="1" style="width:56px">
+      <button class="sm" data-a="addc">+ Merkez ekle</button>
+    </div>
+    <div class="scroll" style="margin-top:8px">
+      <table class="mx">
+        <thead><tr>
+          <th class="l">Merkez</th>
+          ${cols.map(s=>`<th>${E(stageColName(s))}</th>`).join('')}
+          <th>İmalat</th>
+          <th>Kabul Kontrol</th>
+        </tr></thead>
+        <tbody>
+          ${D.centers.map(c=>{
+            const ch=CH[c.id],av=ch.length?ch.reduce((a,o)=>a+o.p,0)/ch.length:0;
+            const cs=chkStats(c.id),meta=D.meta[c.id];
+            return `<tr data-a="sel" data-v="${c.id}" class="${D.sel===c.id?'cur':''}">
+              <td class="l nw"><b>${E(c.n)}</b>${meta&&meta.kva?`<div class="mu" style="font-size:11px">${E(meta.kva)}</div>`:''}</td>
+              ${cols.map(s=>{
+                const o=ch.find(x=>x.s.id===s.id);
+                return o?`<td class="hm" style="background:color-mix(in srgb,var(--ok) ${Math.round(o.p*.75)}%,transparent)">${Math.round(o.p)}%</td>`:'<td class="mu">–</td>';
+              }).join('')}
+              <td><b>${Math.round(av)}%</b></td>
+              <td class="nw hm" style="background:color-mix(in srgb,var(--ok) ${Math.round(cs.pct*.65)}%,transparent)">
+                <b>%${Math.round(cs.pct)}</b> <span class="mu">(${cs.ok}/${cs.total})</span>
+                ${cs.issue?`<span class="chip bad" style="padding:1px 6px;font-size:11px">⚠${cs.issue}</span>`:''}
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+    <p class="mu">Sadece en az bir merkezde tanımlı olan aktif imalat sütunları gösterilir. Satıra tıkla → o merkezin topolojisi açılır.</p>
+  </div>`;
+}
+
+function vM(){
+  if(D.mview==='matrix')return renderMatrix();
+  if(!D.centers.length)return `<div class="card"><p class="mu">Henüz trafo merkezi yok.</p><button class="p" data-a="addc1">+ İlk Merkezi Ekle</button></div>`;
+  let c=F(D.centers,D.sel);
+  if(!c){c=D.centers[0];D.sel=c.id;}
+  return `<div class="studio ${D.libOpen?'':'nolib'}">
+    ${renderSidebar(c.id)}
+    <div style="min-width:0">
+      ${renderTopology(c)}
+      ${renderTimeline(c)}
+    </div>
+    ${D.libOpen?renderLibrary(c):''}
+  </div>`;
+}
+
+/* === EKİPLER, GÜNLÜK, AYARLAR === */
+function vE(){
+  const by=(k,a)=>a.map(x=>{const p=D.teams.filter(t=>t[k]===x.id).reduce((s,t)=>s+(+t.p||0),0);return p?`<span class="chip">${E(x.n)}: ${p}</span>`:''}).join('')||'<span class="mu">–</span>';
+  const un=D.teams.filter(t=>!t.c||!t.s).length;
+  return `<div class="card"><div class="row"><h2 style="margin:0">Ekipler</h2><span class="sp"></span><button class="p" data-a="addt">+ Ekip ekle</button></div><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Ekip</th><th>Kişi</th><th>Merkez</th><th>İş kalemi</th><th>Not</th><th></th></tr></thead><tbody>
+  ${D.teams.map(t=>`<tr><td><input data-b="teams.${t.id}.n" value="${E(t.n)}"></td><td><input type="number" min="0" style="width:64px" data-b="teams.${t.id}.p" value="${t.p}"></td><td><select data-b="teams.${t.id}.c">${opt(D.centers,t.c)}</select></td><td><select data-b="teams.${t.id}.s">${opt(D.stages,t.s)}</select></td><td><input data-b="teams.${t.id}.note" value="${E(t.note)}"></td><td><button class="d" data-a="delt" data-v="${t.id}">✕</button></td></tr>`).join('')}
+  </tbody></table></div>${un?`<p class="warn">${un} ekibin merkezi veya iş kalemi seçilmemiş.</p>`:''}</div>
+  <div class="card"><h2>İş kalemlerine dağılım (kişi)</h2>${by('s',D.stages)}<h2 style="margin-top:12px">Merkezlere dağılım (kişi)</h2>${by('c',D.centers)}</div>`;
+}
+
+function vD(){
+  const ls=D.log.filter(l=>l.d===D.date),used=ls.reduce((a,l)=>a+(+l.p||0),0),pr=D.present[D.date],free=(pr===undefined||pr==='')?null:pr-used;
+  const dates=[...new Set(D.log.map(l=>l.d))].sort().reverse().slice(0,10);
+  return `<div class="card"><div class="grid"><div><label>Tarih</label><input type="date" data-b="date" value="${D.date}"></div><div><label>Sahada toplam personel</label><input type="number" min="0" data-b="present.${D.date}" value="${pr??''}"></div><div class="kpi"><div class="mu">Dağıtılan</div><b>${used}</b></div><div class="kpi"><div class="mu">Boşta</div><b class="${free<0?'bad':''}">${free===null?'–':free}</b></div></div>
+  ${dates.length?'<div style="margin-top:8px"><span class="mu">Kayıtlı günler:</span> '+dates.map(d=>`<button class="chip" style="border:0;cursor:pointer" data-a="gd" data-v="${d}">${d}</button>`).join('')+'</div>':''}</div>
+  <div class="card"><h2>İş girişi — ${D.date}</h2><div class="grid"><div><label>Merkez</label><select data-b="fc">${opt(D.centers,D.fc)}</select></div><div><label>İş kalemi</label><select data-b="fs">${opt(D.stages,D.fs)}</select></div><div><label>Yapılan miktar</label><input type="number" data-b="fq" value="${D.fq??''}"></div><div><label>Çalışan kişi</label><input type="number" min="0" data-b="fp" value="${D.fp??''}"></div></div>
+  <p class="row"><button class="p" data-a="addl">+ Satır ekle</button><button data-a="fillt">Ekiplerden doldur</button></p>
+  <div class="scroll"><table><thead><tr><th>Merkez</th><th>İş kalemi</th><th>Miktar</th><th>Kişi</th><th></th></tr></thead><tbody>
+  ${ls.map(l=>{const c=F(D.centers,l.c),s=F(D.stages,l.s);return `<tr><td>${c?E(c.n):'?'}</td><td>${s?E(s.n):'?'}</td><td><input type="number" style="width:90px" data-b="log.${l.id}.q" value="${l.q}"> ${s?E(s.u):''}</td><td><input type="number" min="0" style="width:70px" data-b="log.${l.id}.p" value="${l.p}"></td><td><button class="d" data-a="dell" data-v="${l.id}">✕</button></td></tr>`}).join('')||'<tr><td colspan="5" class="mu">Bu gün için kayıt yok.</td></tr>'}
+  </tbody></table></div></div>`;
+}
+
+function vA(){
+  return `<div class="card"><div class="row"><h2 style="margin:0">Aşama zinciri (sıra = iş sırası)</h2><span class="sp"></span><button class="p" data-a="adds">+ Yeni iş kalemi</button></div><div class="scroll" style="margin-top:8px"><table><thead><tr><th>#</th><th>Ad</th><th>Birim</th><th>Varsayılan miktar</th><th></th></tr></thead><tbody>
+  ${D.stages.map((s,i)=>`<tr><td>${i+1}</td><td><input data-b="stages.${s.id}.n" value="${E(s.n)}"></td><td><input style="width:64px" data-b="stages.${s.id}.u" value="${E(s.u)}"></td><td><input type="number" style="width:100px" data-b="stages.${s.id}.q" value="${s.q}"></td><td class="nw"><button data-a="up" data-v="${s.id}">↑</button><button data-a="dn" data-v="${s.id}">↓</button><button class="d" data-a="dels" data-v="${s.id}">✕</button></td></tr>`).join('')}
+  </tbody></table></div><p class="row"><button data-a="applyDef">Varsayılan miktarları tüm merkezlere uygula</button></p>
+  <div style="max-width:260px"><label>Sonraki aşama kaç % ilerleyince "Hazır" olsun?</label><input type="number" min="0" max="100" data-b="gate" value="${D.gate}"></div></div>
+
+  <div class="card">
+    <div class="row"><h2 style="margin:0">✅ Kontrol Havuzu Yönetimi (${D.checkDefs.length} madde)</h2><span class="sp"></span><button class="p" data-a="addk">+ Havuza madde ekle</button></div>
+    <p class="mu" style="margin:4px 0 8px">Buradaki maddeler sağdaki "Kontrol Seç & Ekle" havuzunda görünür.</p>
+    <details ${openCheckCfg?'open':''}><summary>Kontrol havuzunu aç / düzenle</summary>
+      <div class="scroll" style="margin-top:8px"><table><thead><tr><th>İstasyon</th><th class="l">Kontrol Maddesi</th><th></th></tr></thead><tbody>
+      ${D.checkDefs.map(k=>`<tr>
+        <td style="min-width:170px"><select data-b="checkDefs.${k.id}.g">${D.groups.map(g=>`<option value="${g.id}" ${g.id===k.g?'selected':''}>${g.ico} ${E(g.short)}</option>`).join('')}</select></td>
+        <td><input data-b="checkDefs.${k.id}.t" value="${E(k.t)}"></td>
+        <td class="nw"><button data-a="kup" data-v="${k.id}">↑</button><button data-a="kdn" data-v="${k.id}">↓</button><button class="d" data-a="delk" data-v="${k.id}">✕</button></td>
+      </tr>`).join('')}
+      </tbody></table></div>
+      <p class="row"><button data-a="resetk">Varsayılan kontrol havuzunu geri yükle</button></p>
+    </details>
+  </div>
+
+  <div class="card"><h2>💾 Yedek & Dışa Aktarım</h2>
+    <p class="mu">Veriler bu tarayıcıda saklanır. Düzenli yedek al veya Excel (CSV) raporu indir.</p>
+    <div class="row">
+      <button class="p" data-a="dljson">⬇ Yedek Dosyası İndir (.json)</button>
+      <button data-a="csv">📊 Excel (CSV) Rapor İndir</button>
+      <button data-a="exp">Metin olarak göster</button>
+      <button data-a="imp">Metinden yükle</button>
+    </div>
+    <textarea id="bk" rows="4" style="margin-top:8px" placeholder="Yedek metni buraya...">${E(BK)}</textarea>
+    <div class="mu">${MSG}</div>
+  </div>
+  <div class="card"><button class="d" data-a="reset">Tüm verileri sıfırla</button></div>`;
+}
+
+/* === TOPOLOJİ & KABUL FORMU ÇIKTISI (YAZDIR / PDF) === */
+function printCenter(cid){
+  const c=F(D.centers,cid);if(!c)return;
+  const ch=CH[c.id]||[],av=ch.length?ch.reduce((a,o)=>a+o.p,0)/ch.length:0;
+  const cs=chkStats(c.id),meta=D.meta[c.id]||{};
+  const mMasa=findStageStat(c.id,'masa'),mPanel=findStageStat(c.id,'panel'),mInv=findStageStat(c.id,'nverter');
+
+  const topoBoxes=D.groups.map((g,i)=>{
+    const gs=chkStats(c.id,g.id);
+    const cls=gs.issue?'bad':(gs.total>0&&gs.ok===gs.total)?'ok':gs.ok>0?'go':'';
+    return `<div class="p-node ${cls}"><b>${g.ico} ${E(g.short)}</b><span>%${Math.round(gs.pct)} (${gs.ok}/${gs.total})${gs.issue?` · ⚠${gs.issue}`:''}</span></div>${i<D.groups.length-1?'<div class="p-arr">➜</div>':''}`;
+  }).join('');
+
+  const sections=D.groups.map(g=>{
+    const items=getTmDefs(c.id,g.id);
+    if(!items.length)return '';
+    const gs=chkStats(c.id,g.id);
+    return `<div class="p-sec">
+      <h2>${g.ico} ${E(g.t)} — ${gs.ok}/${gs.total} (%${Math.round(gs.pct)})</h2>
+      <table><thead><tr><th style="width:52%">Kontrol Maddesi</th><th style="width:18%">Durum / Tarih</th><th style="width:30%">Not / Ölçüm Değeri</th></tr></thead><tbody>
+      ${items.map(k=>{
+        const v=getChk(c.id,k.id);
+        const stHtml=v.s==='ok'?`<span class="p-ok">✔ Tamam</span>`:v.s==='issue'?`<span class="p-bad">⚠ EKSİK / RET</span>`:`<span class="p-wait">⬜ Bekliyor</span>`;
+        return `<tr><td>${E(k.t)}</td><td>${stHtml}${v.d?' · '+E(v.d):''}</td><td>${E(v.n||'')}</td></tr>`;
+      }).join('')}
+      </tbody></table>
+    </div>`;
+  }).join('');
+
+  $('#print-area').innerHTML=`
+    <div class="p-hd">
+      <div>
+        <div class="p-brand"><span class="p-logo"><b>EPC</b> FIELD OPS</span><span class="p-bsub">GES SAHA & KABUL RAPORU</span></div>
+        <h1>${E(D.projName)} — ${E(c.n)} Topoloji & Kabul Raporu</h1>
+        <div>${D.projLoc?`Lokasyon: <b>${E(D.projLoc)}</b> · `:''}${meta.kva?`Güç / Bölge: <b>${E(meta.kva)}</b> · `:''}${meta.note?`Not: ${E(meta.note)} · `:''}Tarih: <b>${D.date}</b></div>
+      </div>
+      <div style="text-align:right"><b>Kabul Hazırlığı: %${Math.round(cs.pct)}</b><br><span>${cs.ok} / ${cs.total} madde tamam${cs.issue?` · ${cs.issue} eksik`:''}</span></div>
+    </div>
+    <div class="p-kpis">
+      <div class="p-kpi"><small>Masa</small><b>${mMasa?`${N(mMasa.d)} / ${N(mMasa.t)} (%${Math.round(mMasa.p)})`:'–'}</b></div>
+      <div class="p-kpi"><small>Panel</small><b>${mPanel?`${N(mPanel.d)} / ${N(mPanel.t)} (%${Math.round(mPanel.p)})`:'–'}</b></div>
+      <div class="p-kpi"><small>İnverter</small><b>${mInv?`${N(mInv.d)} / ${N(mInv.t)} (%${Math.round(mInv.p)})`:'–'}</b></div>
+      <div class="p-kpi"><small>İmalat İlerleme</small><b>%${Math.round(av)}</b></div>
+      <div class="p-kpi"><small>Kabul Kontrolü</small><b>${cs.ok}/${cs.total} (%${Math.round(cs.pct)})</b></div>
+    </div>
+    <div class="p-topo">${topoBoxes}</div>
+    ${ch.length?`<div class="p-sec"><h2>📐 ${E(c.n)} İmalat Miktarları (Genel %${Math.round(av)})</h2>
+      <table><thead><tr><th>İmalat Kalemi</th><th>Yapılan</th><th>Hedef</th><th>İlerleme</th></tr></thead><tbody>
+        ${ch.map(o=>`<tr><td>${E(stName(c,o.s))}</td><td>${N(o.d)} ${E(stUnit(c,o.s))}</td><td>${N(o.t)} ${E(stUnit(c,o.s))}</td><td><b>%${Math.round(o.p)}</b></td></tr>`).join('')}
+      </tbody></table></div>`:''}
+    ${sections}
+    <div class="p-foot"><span><b>EPC FIELD OPS</b> · GES Saha Yönetim & Kabul Platformu</span><span>${E(D.projName)} · ${E(c.n)} · ${D.date}</span></div>`;
+  window.print();
+}
+
+function printSummary(){
+  const S=buildSummaryData();
+  const RP=calcResourcePlan();
+  $('#print-area').innerHTML=`
+    <div class="p-hd">
+      <div>
+        <div class="p-brand"><span class="p-logo"><b>EPC</b> FIELD OPS</span><span class="p-bsub">PROJE GENELİ YÖNETİCİ ÖZETİ</span></div>
+        <h1>${E(D.projName)} — Saha İlerleme & Kabul Özet Raporu</h1>
+        <div>${D.projLoc?`Lokasyon: <b>${E(D.projLoc)}</b> · `:''}Toplam Merkez: <b>${D.centers.length} TM</b> · Tarih: <b>${D.date}</b></div>
+      </div>
+      <div style="text-align:right"><b>İmalat: %${Math.round(S.ov)} · Kabul: %${Math.round(S.ckPct)}</b><br><span>${S.ckOk}/${S.ckTot} kontrol tamam · ${S.ckIss} eksik</span></div>
+    </div>
+    <div class="p-kpis">
+      <div class="p-kpi"><small>Genel İmalat</small><b>%${Math.round(S.ov)}</b></div>
+      <div class="p-kpi"><small>Kabul Hazırlığı</small><b>%${Math.round(S.ckPct)}</b></div>
+      <div class="p-kpi"><small>Kabule Hazır (%100)</small><b>${S.ready100} / ${D.centers.length} TM</b></div>
+      <div class="p-kpi"><small>Açık Eksik (⚠)</small><b>${S.ckIss} madde</b></div>
+      <div class="p-kpi"><small>Bekleyen Kontrol</small><b>${S.ckWait} madde</b></div>
+    </div>
+    ${S.ST.length?`<div class="p-sec"><h2>📐 Proje Geneli Toplam İmalatlar</h2>
+      <table><thead><tr><th>İmalat Kalemi</th><th>Yapılan</th><th>Hedef</th><th>Kalan</th><th>İlerleme</th></tr></thead><tbody>
+        ${S.ST.map(({name,unit,r})=>{const p=r.t?r.d/r.t*100:0;return `<tr><td><b>${E(name)}</b></td><td>${N(r.d)} ${E(unit)}</td><td>${N(r.t)} ${E(unit)}</td><td>${N(Math.max(0,r.t-r.d))} ${E(unit)}</td><td><b>%${Math.round(p)}</b></td></tr>`}).join('')}
+      </tbody></table></div>`:''}
+    ${S.grpStats.length?`<div class="p-sec"><h2>⚡ İstasyon Bazında Kabul Durumu (Darboğaz Özeti)</h2>
+      <table><thead><tr><th>İstasyon</th><th>Tamamlanan</th><th>Eksik (⚠)</th><th>Bekleyen</th><th>Toplam</th><th>Tamam %</th></tr></thead><tbody>
+        ${S.grpStats.map(x=>`<tr><td>${x.g.ico} <b>${E(x.g.short)}</b></td><td class="p-ok">${x.ok}</td><td class="p-bad">${x.iss}</td><td>${x.wait}</td><td>${x.tot}</td><td><b>%${Math.round(x.pct)}</b></td></tr>`).join('')}
+      </tbody></table></div>`:''}
+    <div class="p-sec"><h2>🏆 Trafo Merkezleri Durum Özeti</h2>
+      <table><thead><tr><th>Merkez</th><th>Güç / Bölge</th><th>İmalat %</th><th>Kabul %</th><th>Tamam / Toplam</th><th>Açık Eksik</th></tr></thead><tbody>
+        ${S.tmList.map(({c,imPct,cs,meta})=>`<tr><td><b>${E(c.n)}</b></td><td>${E(meta.kva||'–')}</td><td><b>%${Math.round(imPct)}</b></td><td><b>%${Math.round(cs.pct)}</b></td><td>${cs.ok} / ${cs.total}</td><td class="${cs.issue?'p-bad':''}">${cs.issue||'0'}</td></tr>`).join('')}
+      </tbody></table></div>
+    ${S.recurring.length?`<div class="p-sec"><h2>🔥 En Çok Tekrar Eden Eksikler (İlk 10)</h2>
+      <table><thead><tr><th style="width:50%">Kontrol Maddesi</th><th style="width:12%">TM Sayısı</th><th style="width:38%">Etkilenen Merkezler</th></tr></thead><tbody>
+        ${S.recurring.slice(0,10).map(x=>`<tr><td>${E(x.k.t)}</td><td class="p-bad">${x.tms.length} TM</td><td>${E(x.tms.map(t=>t.n).join(', '))}</td></tr>`).join('')}
+      </tbody></table></div>`:''}
+    ${RP.totMH>0||RP.totMachH>0?`<div class="p-sec"><h2>👷 İş Gücü, Ekip & İş Makinesi İhtiyaç Planı (${E(RP.scopeLabel)} · ${RP.tDays} Gün Hedef · ${RP.shift}s/gün)</h2>
+      <table><thead><tr><th>Merkez</th><th>İmalat (a-g)</th><th>Kabul (a-g)</th><th>Toplam (a-g)</th><th>Gerekli Kişi</th><th>Gerekli İş Makineleri</th></tr></thead><tbody>
+        ${RP.rows.filter(r=>r.mh>0||r.mchH>0).map(r=>`<tr><td><b>${E(r.c.n)}</b></td><td>${r.imMD?N(r.imMD):'–'}</td><td>${r.chkMD?N(r.chkMD):'–'}</td><td><b>${N(r.md)}</b></td><td><b>${r.reqP} kişi</b></td><td>${E(Object.entries(r.mMap).map(([m,h])=>`${m}: ${N(h/RP.shift)}g (${N(h)}s)`).join(', ')||'–')}</td></tr>`).join('')}
+        <tr style="background:#e2e8f0;font-weight:700"><td>${RP.isFiltered?E(RP.scopeLabel.toUpperCase())+' TOPLAM':'GENEL TOPLAM'}</td><td>${N(RP.totImMD)} a-g</td><td>${N(RP.totChkMD)} a-g</td><td>${N(RP.totMD)} a-g</td><td>${RP.reqTotalP} kişi (~${RP.reqTeams} ekip)</td><td>${E(RP.machList.map(m=>`${m.name}: ${N(m.days)}g (${m.reqCount} adet)`).join(', ')||'–')}</td></tr>
+      </tbody></table></div>`:''}
+    <div class="p-foot"><span><b>EPC FIELD OPS</b> · Saha Yönetim & Kabul Platformu</span><span>${E(D.projName)} · Yönetici Özeti · ${D.date}</span></div>`;
+  window.print();
+}
+
+function exportCSV(){
+  const cols=activeStages();
+  const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const hdr=['Merkez','Güç/Bölge','İmalat %','Kabul %','Kabul Tamam','Kabul Toplam','Açık Eksik',...cols.map(s=>`${stageColName(s)} (${stageColUnit(s)})`),'Açık Eksik Listesi'];
+  const rows=[hdr.map(esc).join(';')];
+  D.centers.forEach(c=>{
+    const ch=CH[c.id],av=ch.length?ch.reduce((a,o)=>a+o.p,0)/ch.length:0;
+    const cs=chkStats(c.id),meta=D.meta[c.id]||{};
+    const iss=getTmDefs(c.id).map(k=>{const v=getChk(c.id,k.id);return v.s==='issue'?(k.t+(v.n?` [${v.n}]`:'')):''}).filter(Boolean).join(' | ');
+    const stCols=cols.map(s=>{const o=ch.find(x=>x.s.id===s.id);return o?`${N(o.d)}/${N(o.t)} (%${Math.round(o.p)})`:'-'});
+    rows.push([c.n,meta.kva||'',Math.round(av)+'%',Math.round(cs.pct)+'%',cs.ok,cs.total,cs.issue,...stCols,iss].map(esc).join(';'));
+  });
+  const blob=new Blob(['\uFEFF'+rows.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${safeName(D.projName)}_${D.date}.csv`;a.click();
+}
+
+function downloadJSON(){
+  triggerDownload(`${safeName(D.projName)}_${D.date}.ges.json`,projectPayload());
+}
+
+const CONF=['del','dels','delk','reset','resetk','applyDef','tmi_clear','tmi_applyall','im_copyall','proj_del','grp_del'];
+function addCenter(){
+  const q={};D.stages.forEach(s=>q[s.id]=s.q);
+  const id='c'+uid();
+  D.centers.push({id,n:'TM-'+String(D.centers.length+1).padStart(2,'0'),q});
+  D.tmItems[id]=defaultItemIds(D.checkDefs);
+  return id;
+}
+
+function act(a,v,ds){switch(a){
+  case'modal_new':activeModal='new';return true;
+  case'modal_saveas':activeModal='saveas';return true;
+  case'modal_projs':activeModal='projs';return true;
+  case'modal_close':activeModal=null;return true;
+  case'file_open':fileOpen();return false;
+  case'file_save':fileSave(false);return false;
+  case'do_new_proj':{
+    const nm=($('#np_name')&&$('#np_name').value||'').trim()||('GES Projesi '+(STORE.list.length+1));
+    const loc=($('#np_loc')&&$('#np_loc').value||'').trim();
+    const cnt=+($('#np_cnt')&&$('#np_cnt').value)||10;
+    const mode=($('#np_mode')&&$('#np_mode').value)||'std';
+    createNewProject(nm,loc,cnt,mode);
+    return false;
+  }
+  case'do_saveas':{
+    const nm=($('#sa_name')&&$('#sa_name').value||'').trim()||D.projName;
+    const loc=($('#sa_loc')&&$('#sa_loc').value||'').trim();
+    const asCopy=$('#sa_copy')&&$('#sa_copy').checked;
+    D.projName=nm;D.projLoc=loc;
+    if(asCopy){
+      const clone=JSON.parse(JSON.stringify(D));
+      const pid='p_'+uid();
+      STORE.list.unshift({id:pid,name:clone.projName,loc:clone.projLoc,updatedAt:new Date().toISOString(),data:clone});
+      STORE.activeId=pid;D=clone;fileHandle=null;
+    }
+    activeModal=null;
+    fileSave(true,nm);
+    return false;
+  }
+  case'proj_sw':switchProject(v);return false;
+  case'proj_exp':{
+    const p=STORE.list.find(x=>x.id===v);
+    if(p)triggerDownload(safeName(p.name)+'.ges.json',JSON.stringify({app:'GES-Saha-Takip',version:2,savedAt:new Date().toISOString(),data:p.data},null,2));
+    return false;
+  }
+  case'proj_del':{
+    if(STORE.list.length<=1)return false;
+    STORE.list=STORE.list.filter(x=>x.id!==v);
+    if(STORE.activeId===v){
+      STORE.activeId=STORE.list[0].id;
+      D=migrate(STORE.list[0].data);D.date=today();fileHandle=null;fileName='';
+    }
+    persistStore(false);render();
+    toast('🗑 Proje silindi.');
+    return false;
+  }
+  case'tab':D.tab=v;break;
+  case'mview':D.mview=v;break;
+  case'sel':D.tab='m';D.sel=v;D.mview='topo';D.selGrp=null;openSyncKey='';openResKey='';break;
+  case'esort':execSort=v;break;
+  case'rscope':resScope=v;break;
+  case'w_fetch':fetchWeatherHistory();return false;
+  case'w_filter':wFilter=v;break;
+  case'rph_all':{resTms=[];activePhaseId='';openPhaseSave=false;break}
+  case'rph_first':{
+    const n=Math.max(1,+v||5);
+    const act=calcResourcePlan().activeRows;
+    resTms=act.slice(0,n).map(r=>r.c.id);activePhaseId='';break;
+  }
+  case'rph_ready':{
+    const n=Math.max(1,+v||5);
+    const act=calcResourcePlan().activeRows;
+    // Bitenler hariç, en az kalan adam-günü olan (en hızlı bitecek) N trafoyu seç
+    const ranked=[...act].sort((a,b)=>{
+      const aHas=a.md>0?0:1,bHas=b.md>0?0:1;
+      if(aHas!==bHas)return aHas-bHas;
+      if(a.md!==b.md)return a.md-b.md;
+      return a.openCnt-b.openCnt;
+    });
+    resTms=ranked.slice(0,n).map(r=>r.c.id);activePhaseId='';break;
+  }
+  case'rph_tm':{
+    activePhaseId='';
+    const actLen=calcResourcePlan().activeRows.length;
+    if(resTms.includes(v))resTms=resTms.filter(id=>id!==v);
+    else resTms=[...resTms,v];
+    if(resTms.length>=actLen)resTms=[];
+    break;
+  }
+  case'rph_load':{
+    const p=F(D.phases||[],v);
+    if(p){resTms=[...p.cids];activePhaseId=p.id;openPhaseSave=false;}
+    break;
+  }
+  case'rph_save_open':{openPhaseSave=!openPhaseSave;break}
+  case'rph_save_do':{
+    const nm=($('#ph_name')&&$('#ph_name').value||'').trim()||('Etap '+((D.phases||[]).length+1));
+    if(!resTms.length)return false;
+    if(!Array.isArray(D.phases))D.phases=[];
+    const id='ph_'+uid();
+    D.phases.push({id,n:nm,cids:[...resTms]});
+    activePhaseId=id;openPhaseSave=false;
+    toast('📌 Etap kaydedildi: '+nm);
+    break;
+  }
+  case'rph_del':{
+    D.phases=(D.phases||[]).filter(p=>p.id!==v);
+    if(activePhaseId===v){activePhaseId='';resTms=[];}
+    toast('🗑 Etap silindi');
+    break;
+  }
+  case'print_summary':printSummary();return false;
+  case'jump':D.tab='m';D.mview='topo';D.sel=v;D.selGrp=null;D.cfilter='issue';break;
+  case'selgrp':D.selGrp=(v===''||D.selGrp===v)?null:v;break;
+  case'togglelib':D.libOpen=!D.libOpen;break;
+  case'toggle_topo_edit':topoEdit=!topoEdit;break;
+  case'grp_add':{
+    const id='g'+uid(),num=D.groups.length+1;
+    D.groups.push({id,ico:'📋',short:'Yeni Kutucuk '+num,wire:'',t:num+'. Yeni Kontrol İstasyonu',kw:[]});
+    topoEdit=true;D.selGrp=id;
+    toast('➕ Yeni topoloji kutucuğu eklendi');
+    break;
+  }
+  case'grp_mv':{
+    const i=D.groups.findIndex(g=>g.id===v),j=i+(+ds.d||0);
+    if(i>=0&&j>=0&&j<D.groups.length)[D.groups[i],D.groups[j]]=[D.groups[j],D.groups[i]];
+    break;
+  }
+  case'grp_del':{
+    if(D.groups.length<=1){toast('⚠ En az 1 kutucuk kalmalıdır.');return false;}
+    D.groups=D.groups.filter(g=>g.id!==v);
+    if(D.selGrp===v)D.selGrp=null;
+    toast('🗑 Kutucuk kaldırıldı');
+    break;
+  }
+  case'qadd_open':{
+    quickAddGrp=(quickAddGrp===v||!v)?'':v;
+    break;
+  }
+  case'qadd_save':{
+    const inp=$('#qadd_in'),txt=(inp&&inp.value||'').trim();
+    if(!txt)return false;
+    const id='k_'+uid();
+    D.checkDefs.push({id,g:ds.g,t:txt});
+    const arr=getTmIds(ds.c);if(!arr.includes(id))arr.push(id);
+    toast('✔ Yeni kontrol eklendi');
+    break;
+  }
+  case'toggle_im':imOpen=!imOpen;break;
+  case'toggle_pool':poolOpen=!poolOpen;break;
+  case'im_norm':openImNorm=(openImNorm===v||!v)?'':v;break;
+  case'st_toggle':{
+    const c=F(D.centers,ds.c),s=F(D.stages,ds.s);
+    if(c&&s)c.q[s.id]=(+c.q[s.id]>0)?0:(+s.q||1);
+    break;
+  }
+  case'im_rm':{
+    const c=F(D.centers,ds.c),s=F(D.stages,ds.s);
+    if(!c||!s)break;
+    if(s.onlyCid===ds.c){
+      D.stages=D.stages.filter(x=>x.id!==s.id);
+      D.centers.forEach(x=>delete x.q[s.id]);
+      D.log=D.log.filter(l=>l.s!==s.id);
+    }else{
+      c.q[s.id]=0;
+    }
+    break;
+  }
+  case'im_copyall':{
+    const c=F(D.centers,ds.c);if(!c)break;
+    D.stages.forEach(s=>{if(s.onlyCid===ds.c&&(+c.q[s.id]||0)>0)delete s.onlyCid});
+    D.centers.forEach(x=>{
+      if(x.id===c.id)return;
+      x.q={...c.q};
+      if(c.ov)x.ov=JSON.parse(JSON.stringify(c.ov));
+    });
+    break;
+  }
+  case'add_tm_stage':{
+    const nm=($('#tms_n')&&$('#tms_n').value||'').trim();
+    const un=($('#tms_u')&&$('#tms_u').value||'adet').trim()||'adet';
+    const qt=Math.max(1,+($('#tms_q')&&$('#tms_q').value)||1);
+    const dn=Math.max(0,+($('#tms_d')&&$('#tms_d').value)||0);
+    if(!nm)return false;
+    const id='s'+uid();
+    D.stages.push({id,n:nm,u:un,q:0,onlyCid:ds.c});
+    D.centers.forEach(x=>{x.q[id]=(x.id===ds.c)?qt:0});
+    if(dn>0)D.log.push({id:uid(),d:D.date,c:ds.c,s:id,q:dn,p:0});
+    break;
+  }
+  case'cf':D.cfilter=v;break;
+  case'print':printCenter(v);return false;
+  case'csv':exportCSV();return false;
+  case'dljson':downloadJSON();return false;
+  case'chk':{
+    const cur=getChk(ds.c,ds.k);
+    setChk(ds.c,ds.k,cur.s==='ok'?{s:'',d:''}:{s:'ok',d:D.date});
+    break;
+  }
+  case'chkiss':{
+    const cur=getChk(ds.c,ds.k);
+    const nxt=cur.s==='issue'?'':'issue';
+    setChk(ds.c,ds.k,{s:nxt,d:nxt?D.date:''});
+    if(nxt)openNotes[ds.c+'|'+ds.k]=true;
+    break;
+  }
+  case'chknote':{
+    const nk=ds.c+'|'+ds.k;openNotes[nk]=!openNotes[nk];break;
+  }
+  case'sync_open':{
+    const nk=ds.c+'|'+ds.k;openSyncKey=(openSyncKey===nk)?'':nk;if(openSyncKey)openResKey='';break;
+  }
+  case'res_open':{
+    const nk=ds.c+'|'+ds.k;openResKey=(openResKey===nk)?'':nk;if(openResKey)openSyncKey='';break;
+  }
+  case'res_def':{
+    const r=getRes(ds.c,ds.k),k=F(D.checkDefs,ds.k);
+    if(k){k.res={p:r.p,h:r.h,q:r.q,link:r.link,m:r.m,mh:r.mh};}
+    if(D.checks[ds.c]&&D.checks[ds.c][ds.k])delete D.checks[ds.c][ds.k].res;
+    toast('⚡ Tüm TM\'ler için standart kaynak normu yapıldı');
+    break;
+  }
+  case'res_clr':{
+    if(D.checks[ds.c]&&D.checks[ds.c][ds.k]&&D.checks[ds.c][ds.k].res){
+      delete D.checks[ds.c][ds.k].res;
+      toast('↺ Bu TM\'nin özel kaynak değeri temizlendi');
+    }else{
+      const k=F(D.checkDefs,ds.k);if(k)delete k.res;
+      toast('↺ Standart kaynak normu temizlendi');
+    }
+    break;
+  }
+  case'sync_tm':{
+    const src=getChk(ds.c,ds.k);
+    const dst=getChk(ds.t,ds.k);
+    const tc=F(D.centers,ds.t);
+    const same=src.s!==''&&dst.s===src.s&&(dst.n||'')===(src.n||'');
+    if(same){
+      setChk(ds.t,ds.k,{s:'',n:'',d:''});
+      if(tc)toast('↺ '+tc.n+' temizlendi');
+    }else{
+      const arr=getTmIds(ds.t);if(!arr.includes(ds.k))arr.push(ds.k);
+      const patch={s:src.s,n:src.n||'',d:src.s?(src.d||D.date):''};
+      if(src.res)patch.res={...src.res};
+      setChk(ds.t,ds.k,patch);
+      if(tc)toast('⇄ '+tc.n+' güncellendi');
+    }
+    break;
+  }
+  case'sync_all':{
+    const src=getChk(ds.c,ds.k);
+    let cnt=0;
+    D.centers.forEach(oc=>{
+      if(oc.id===ds.c)return;
+      const arr=getTmIds(oc.id);if(!arr.includes(ds.k))arr.push(ds.k);
+      const patch={s:src.s,n:src.n||'',d:src.s?(src.d||D.date):''};
+      if(src.res)patch.res={...src.res};
+      setChk(oc.id,ds.k,patch);
+      cnt++;
+    });
+    toast('⚡ '+cnt+' trafo merkezine işlendi');
+    break;
+  }
+  case'chkgrp':{
+    const items=getTmDefs(ds.c,ds.g);
+    const gs=chkStats(ds.c,ds.g);
+    const toOk=!(gs.total>0&&gs.ok===gs.total);
+    items.forEach(x=>setChk(ds.c,x.id,toOk?{s:'ok',d:D.date}:{s:'',d:''}));
+    break;
+  }
+  case'chkgrp_iss':{
+    const items=getTmDefs(ds.c,ds.g);
+    const gs=chkStats(ds.c,ds.g);
+    const toIss=!(gs.total>0&&gs.issue===gs.total);
+    items.forEach(x=>setChk(ds.c,x.id,toIss?{s:'issue',d:D.date}:{s:'',d:''}));
+    break;
+  }
+  case'tmi_add':{
+    const arr=getTmIds(ds.c);
+    if(!arr.includes(ds.k))arr.push(ds.k);
+    break;
+  }
+  case'tmi_del':{
+    D.tmItems[ds.c]=getTmIds(ds.c).filter(id=>id!==ds.k);
+    break;
+  }
+  case'tmi_addgrp':{
+    const arr=getTmIds(ds.c);
+    D.checkDefs.filter(x=>x.g===ds.g).forEach(x=>{if(!arr.includes(x.id))arr.push(x.id)});
+    break;
+  }
+  case'tmi_all':{
+    D.tmItems[ds.c]=D.checkDefs.map(x=>x.id);
+    break;
+  }
+  case'tmi_clear':{
+    D.tmItems[ds.c]=[];
+    break;
+  }
+  case'tmi_applyall':{
+    const tplIds=[...getTmIds(ds.c)];
+    D.centers.forEach(x=>{D.tmItems[x.id]=[...tplIds]});
+    break;
+  }
+  case'tmi_custom':{
+    const inp=$('#new_kt'),sel=$('#new_kg');
+    const txt=(inp&&inp.value||'').trim();
+    if(!txt)return false;
+    const id='k_'+uid(),g=(sel&&sel.value)||'g1';
+    D.checkDefs.push({id,g,t:txt});
+    const arr=getTmIds(ds.c);if(!arr.includes(id))arr.push(id);
+    break;
+  }
+  case'addc1':{D.sel=addCenter();D.mview='topo';break}
+  case'addc':{const n=Math.max(1,Math.min(50,+$('#nc').value||1));for(let i=0;i<n;i++)addCenter();break}
+  case'dup':{
+    const c=F(D.centers,v),nc={id:'c'+uid(),n:c.n+' (kopya)',q:{...c.q}};
+    if(c.ov)nc.ov=JSON.parse(JSON.stringify(c.ov));
+    D.stages.forEach(s=>{if(s.onlyCid===v&&(+c.q[s.id]||0)>0)delete s.onlyCid});
+    D.centers.push(nc);
+    if(D.meta[v])D.meta[nc.id]={...D.meta[v]};
+    D.tmItems[nc.id]=[...getTmIds(v)];
+    D.sel=nc.id;break;
+  }
+  case'del':
+    D.centers=D.centers.filter(c=>c.id!==v);
+    D.log=D.log.filter(l=>l.c!==v);
+    D.teams.forEach(t=>{if(t.c===v)t.c=''});
+    delete D.checks[v];delete D.meta[v];delete D.tmItems[v];
+    if(D.sel===v)D.sel=D.centers[0]?D.centers[0].id:null;break;
+  case'qp':{const q=+$('#qp_'+ds.c+'_'+ds.s).value;if(q)D.log.push({id:uid(),d:D.date,c:ds.c,s:ds.s,q,p:0});break}
+  case'addt':D.teams.push({id:uid(),n:'Ekip '+(D.teams.length+1),p:5,c:'',s:'',note:''});break;
+  case'delt':D.teams=D.teams.filter(t=>t.id!==v);break;
+  case'gd':D.date=v;break;
+  case'addl':{const q=+D.fq||0,p=+D.fp||0;if(D.fc&&D.fs&&(q||p))D.log.push({id:uid(),d:D.date,c:D.fc,s:D.fs,q,p});D.fq='';D.fp='';break}
+  case'dell':D.log=D.log.filter(l=>l.id!==v);break;
+  case'fillt':D.teams.forEach(t=>{if(t.c&&t.s&&!D.log.some(l=>l.d===D.date&&l.c===t.c&&l.s===t.s))D.log.push({id:uid(),d:D.date,c:t.c,s:t.s,q:0,p:+t.p||0})});break;
+  case'adds':{const id='s'+uid();D.stages.push({id,n:'Yeni iş kalemi',u:'adet',q:1});D.centers.forEach(c=>c.q[id]=1);break}
+  case'dels':D.stages=D.stages.filter(s=>s.id!==v);D.centers.forEach(c=>delete c.q[v]);D.log=D.log.filter(l=>l.s!==v);D.teams.forEach(t=>{if(t.s===v)t.s=''});break;
+  case'up':case'dn':{const i=D.stages.findIndex(s=>s.id===v),j=a==='up'?i-1:i+1;if(j>=0&&j<D.stages.length)[D.stages[i],D.stages[j]]=[D.stages[j],D.stages[i]];break}
+  case'addk':D.checkDefs.push({id:'k_'+uid(),g:(D.groups[D.groups.length-1]?.id||'g1'),t:'Yeni kontrol maddesi'});openCheckCfg=true;break;
+  case'delk':D.checkDefs=D.checkDefs.filter(k=>k.id!==v);Object.values(D.checks).forEach(m=>delete m[v]);Object.keys(D.tmItems).forEach(cid=>D.tmItems[cid]=D.tmItems[cid].filter(x=>x!==v));break;
+  case'kup':case'kdn':{const i=D.checkDefs.findIndex(k=>k.id===v),j=a==='kup'?i-1:i+1;if(j>=0&&j<D.checkDefs.length)[D.checkDefs[i],D.checkDefs[j]]=[D.checkDefs[j],D.checkDefs[i]];break}
+  case'resetk':D.checkDefs=DEFAULT_CHECKS.map(x=>({...x}));break;
+  case'applyDef':D.centers.forEach(c=>D.stages.forEach(s=>c.q[s.id]=+s.q||0));break;
+  case'exp':BK=JSON.stringify(D);MSG='Metni kopyala ve sakla.';break;
+  case'imp':{const raw=$('#bk').value;try{const o=JSON.parse(raw);if(!o.stages||!o.centers)throw 0;D=migrate(o);D.date=today();BK='';MSG='✔ Yedek yüklendi.'}catch(x){BK=raw;MSG='⚠ Geçersiz yedek metni.'}break}
+  case'reset':D=seed();break;
+}return true}
+
+document.addEventListener('click',e=>{
+  if(e.target.dataset&&e.target.dataset.a==='modal_bg'){activeModal=null;render();return}
+  const b=e.target.closest('[data-a]');if(!b||b.dataset.a==='modal_bg')return;
+  const a=b.dataset.a,v=b.dataset.v;
+  if(CONF.includes(a)){
+    const k=a+(v||b.dataset.c||'');
+    if(armed!==k){armed=k;b.textContent='Emin misin?';setTimeout(()=>{if(armed===k){armed=null;render()}},3000);return}
+    armed=null;
+  }
+  const doRender=act(a,v,b.dataset);
+  if(doRender===false)return;
+  const noDirty=['modal_new','modal_saveas','modal_projs','modal_close','tab','mview','sel','jump','selgrp','togglelib','toggle_im','toggle_pool','toggle_topo_edit','qadd_open','cf','chknote','sync_open','res_open','im_norm','esort','rscope','rph_all','rph_first','rph_ready','rph_tm','rph_load','rph_save_open','w_filter'];
+  if(!noDirty.includes(a))save();else persistStore(false);
+  render();
+  if(a==='jump')window.scrollTo(0,0);
+});
+
+document.addEventListener('change',e=>{
+  const t=e.target,b=t.dataset.b;if(!b)return;
+  const parts=b.split('.'),k=parts[0],id=parts[1],f=parts[2],v=t.type==='number'?(t.value===''?'':+t.value):t.value;
+  if(k==='res'){setResField(id,f,parts[3],v);save();render();return}
+  if(k==='stnorm'){setStNormField(id,f,v);save();render();return}
+  if(k==='weather'){if(!D.weather)D.weather={};D.weather[id]=v;save();render();return}
+  if(Array.isArray(D[k]))F(D[k],id)[f]=v;
+  else if(k==='cq')F(D.centers,id).q[f]=Math.max(0,+v||0);
+  else if(k==='cdone')setDone(id,f,v);
+  else if(k==='covn')setStOv(id,f,'n',v);
+  else if(k==='covu')setStOv(id,f,'u',v);
+  else if(k==='present')D.present[id]=v;
+  else if(k==='meta'){if(!D.meta[id])D.meta[id]={};D.meta[id][f]=v}
+  else if(k==='ckn'){setChk(id,f,{n:v});save();return}
+  else D[k]=(['gate','shiftHours','targetDays'].includes(k)?(+v||1):v);
+  save();render();
+});
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='tm_q'){tmSearch=t.value;const pos=t.selectionStart;render();const el=$('#tm_q');if(el){el.focus();el.setSelectionRange(pos,pos)}return}
+  if(t.id==='lib_q'){libSearch=t.value;const pos=t.selectionStart;render();const el=$('#lib_q');if(el){el.focus();el.setSelectionRange(pos,pos)}return}
+  const b=t.dataset.b;if(!b||!b.startsWith('ckn.'))return;
+  const [,id,f]=b.split('.');setChk(id,f,{n:t.value});save();
+});
+
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
+    e.preventDefault();
+    if(e.shiftKey){activeModal='saveas';render();}
+    else fileSave(false);
+    return;
+  }
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='o'){
+    e.preventDefault();fileOpen();return;
+  }
+  if(e.key==='Escape'&&activeModal){activeModal=null;render();return}
+  if(e.key==='Enter'&&['np_name','np_loc','np_cnt'].includes(e.target.id)){
+    const btn=$('[data-a="do_new_proj"]');if(btn)btn.click();
+  }
+  if(e.key==='Enter'&&['sa_name','sa_loc'].includes(e.target.id)){
+    const btn=$('[data-a="do_saveas"]');if(btn)btn.click();
+  }
+  if(e.key==='Enter'&&e.target.id==='qadd_in'){
+    const btn=$('[data-a="qadd_save"]');if(btn)btn.click();
+  }
+  if(e.key==='Enter'&&e.target.id==='new_kt'){
+    const btn=$('[data-a="tmi_custom"]');if(btn)btn.click();
+  }
+  if(e.key==='Enter'&&['tms_n','tms_d','tms_q','tms_u'].includes(e.target.id)){
+    const btn=$('[data-a="add_tm_stage"]');if(btn)btn.click();
+  }
+});
+
+// Klasik dosya açma inputu (file:// dahil tüm tarayıcılarda çalışır)
+$('#file_in').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{fileHandle=null;loadProjectFromText(r.result,f.name)};
+  r.readAsText(f,'utf-8');
+});
+
+// Sürükle & Bırak (.ges.json dosyasını pencereye bırakarak aç)
+let dragDepth=0;
+document.addEventListener('dragenter',e=>{e.preventDefault();dragDepth++;$('#drop-ov').classList.add('on')});
+document.addEventListener('dragover',e=>{e.preventDefault()});
+document.addEventListener('dragleave',()=>{dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)$('#drop-ov').classList.remove('on')});
+document.addEventListener('drop',e=>{
+  e.preventDefault();dragDepth=0;$('#drop-ov').classList.remove('on');
+  const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{fileHandle=null;loadProjectFromText(r.result,f.name)};
+  r.readAsText(f,'utf-8');
+});
+
+render();
+</script></body></html>

@@ -1,10 +1,8 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
+<!DOCTYPE html><html lang="tr"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel - EPC Field Ops</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&amp;display=swap" rel="stylesheet">
     <style>
         :root {
             --bg: #0f172a;
@@ -103,7 +101,12 @@
             font-weight: 600;
         }
     </style>
-</head>
+<style>
+* { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+input, textarea, [contenteditable] { -webkit-user-select: auto; -moz-user-select: auto; -ms-user-select: auto; user-select: auto; }
+img, svg, canvas { -webkit-user-drag: none; pointer-events: none; }
+.unit, .unit-rot, .unit-del, canvas, button { pointer-events: auto !important; }
+</style></head>
 <body>
 
     <!-- Yükleniyor Bekleyişi (Güvenlik Kontrolü Sırasında Görünür) -->
@@ -211,6 +214,14 @@
                         <p>Saha güvenliğinde kör noktaları sıfırlayın. Minimum kamera sayısı ile maksimum kapsama sağlayan yerleşim optimizasyonu.</p>
                         <span style="display: inline-block; padding: 8px 16px; background: rgba(245, 158, 11, 0.1); color: #f59e0b; border-radius: 8px; font-weight: 600; font-size: 0.9rem;" id="cctv-action-text">Uygulamayı Aç →</span>
                     </a>
+
+                    <!-- GES Saha & Kabul Takip -->
+                    <a href="app-gessaha.html" class="app-card" id="gessaha-card">
+                        <div class="app-icon">☀️</div>
+                        <h3>GES Saha &amp; Kabul Takip <span class="status-badge" id="gessaha-badge">AKTİF</span></h3>
+                        <p>Trafo merkezi bazlı imalat ilerlemesi, kabul zaman çizgisi, etaplı adam-gün / iş makinesi planı ve hava durumuna göre off-gün analizi.</p>
+                        <span style="display: inline-block; padding: 8px 16px; background: rgba(16, 185, 129, 0.12); color: #10b981; border-radius: 8px; font-weight: 600; font-size: 0.9rem;" id="gessaha-action-text">Uygulamayı Aç →</span>
+                    </a>
                 </div>
             </div>
 
@@ -256,7 +267,7 @@
                 // Tüm kartları döngüyle kilitliyoruz
                 const cardIds = [
                     'kablo-card', 'mobilizasyon-card', 'tracker-card', 
-                    'trenchcalc-card', 'makenik-card', 'omnisync-card', 'sahaboss-card', 'cctv-card'
+                    'trenchcalc-card', 'makenik-card', 'omnisync-card', 'sahaboss-card', 'cctv-card', 'gessaha-card'
                 ];
                 
                 cardIds.forEach(id => {
@@ -310,5 +321,6 @@
             });
         });
     </script>
-</body>
-</html>
+
+
+<script src="security.js"></script></body></html>
